@@ -15,12 +15,12 @@ interface DedicatedWorkerGlobalScope {
   addEventListener(
     type: 'message',
     listener: EventListenerOrEventListenerObject,
-    options?: boolean | AddEventListenerOptions,
+    options?: boolean | AddEventListenerOptions
   ): void;
   postMessage(message: unknown, transfer?: Transferable[]): void;
   removeEventListener(
     type: 'message',
     listener: EventListenerOrEventListenerObject,
-    options?: boolean | EventListenerOptions,
+    options?: boolean | EventListenerOptions
   ): void;
 }

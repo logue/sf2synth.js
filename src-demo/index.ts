@@ -14,7 +14,7 @@ import '@/WebMidiLink.scss';
 
 // Constants
 const CSS_CLASS = {
-  DRAG_ACTIVE: 'bg-info',
+  DRAG_ACTIVE: 'bg-info'
 } as const;
 
 const ELEMENT_IDS = {
@@ -22,28 +22,24 @@ const ELEMENT_IDS = {
   DRAG_AREA: 'drag',
   BUILD_TIME: 'build',
   DARK_MODE_TOGGLE: 'toggleDarkMode',
-  SOUNDFONT_NAME: 'soundfont',
+  SOUNDFONT_NAME: 'soundfont'
 } as const;
 
 // Default options
 const defaultOptions: Partial<WebMidiLinkOptions> = {
   drawSynth: true,
   placeholder: 'placeholder',
-  colorMode: 'auto',
+  colorMode: 'auto'
 };
 
 // Merge options from URL parameters (replaces query-string dependency)
-const searchParams = Object.fromEntries(
-  new URLSearchParams(window.location.search),
-);
-const hashParams = Object.fromEntries(
-  new URLSearchParams(window.location.hash.replace(/^#/, '')),
-);
+const searchParams = Object.fromEntries(new URLSearchParams(window.location.search));
+const hashParams = Object.fromEntries(new URLSearchParams(window.location.hash.replace(/^#/, '')));
 
 const options: Partial<WebMidiLinkOptions> = {
   ...defaultOptions,
   ...(searchParams as Partial<WebMidiLinkOptions>),
-  ...(hashParams as Partial<WebMidiLinkOptions>),
+  ...(hashParams as Partial<WebMidiLinkOptions>)
 };
 
 const wml = new SoundFont.WebMidiLink(options);
@@ -81,7 +77,7 @@ async function loadSoundFont(file: File): Promise<void> {
 function setupDragHandlers(element: HTMLElement): void {
   element.addEventListener(
     'drop',
-    (event) => {
+    event => {
       const files = (event as DragEvent).dataTransfer?.files;
       if (files?.length) {
         event.preventDefault();
@@ -91,32 +87,32 @@ function setupDragHandlers(element: HTMLElement): void {
       element.classList.remove(CSS_CLASS.DRAG_ACTIVE);
     },
     {
-      capture: false,
-    },
+      capture: false
+    }
   );
 
   element.addEventListener(
     'dragover',
-    (event) => {
+    event => {
       event.preventDefault();
       event.stopPropagation();
       element.classList.add(CSS_CLASS.DRAG_ACTIVE);
     },
     {
-      capture: false,
-    },
+      capture: false
+    }
   );
 
   element.addEventListener(
     'dragleave',
-    (event) => {
+    event => {
       event.preventDefault();
       event.stopPropagation();
       element.classList.remove(CSS_CLASS.DRAG_ACTIVE);
     },
     {
-      capture: false,
-    },
+      capture: false
+    }
   );
 }
 
@@ -138,17 +134,11 @@ function setupColorModeWatcher(toggle: HTMLInputElement): void {
 document.addEventListener(
   'DOMContentLoaded',
   () => {
-    const fileInput = document.getElementById(
-      ELEMENT_IDS.FILE_INPUT,
-    ) as HTMLInputElement;
-    const dragArea = document.getElementById(
-      ELEMENT_IDS.DRAG_AREA,
-    ) as HTMLElement;
-    const buildTime = document.getElementById(
-      ELEMENT_IDS.BUILD_TIME,
-    ) as HTMLTimeElement;
+    const fileInput = document.getElementById(ELEMENT_IDS.FILE_INPUT) as HTMLInputElement;
+    const dragArea = document.getElementById(ELEMENT_IDS.DRAG_AREA) as HTMLElement;
+    const buildTime = document.getElementById(ELEMENT_IDS.BUILD_TIME) as HTMLTimeElement;
     const darkModeToggle = document.getElementById(
-      ELEMENT_IDS.DARK_MODE_TOGGLE,
+      ELEMENT_IDS.DARK_MODE_TOGGLE
     ) as HTMLInputElement;
 
     // Setup load callback
@@ -170,7 +160,7 @@ document.addEventListener(
     // File input change handler
     fileInput.addEventListener(
       'change',
-      (event) => {
+      event => {
         event.preventDefault();
         if (fileInput.files?.[0]) {
           loadSoundFont(fileInput.files[0]);
@@ -178,22 +168,22 @@ document.addEventListener(
         }
       },
       {
-        capture: false,
-      },
+        capture: false
+      }
     );
 
     // Setup drag and drop handlers
     setupDragHandlers(dragArea);
 
     // Dark mode toggle handler
-    darkModeToggle.addEventListener('change', (e) => {
+    darkModeToggle.addEventListener('change', e => {
       const target = e.target as HTMLInputElement;
       wml.setColorMode(target.checked ? 'dark' : 'light');
     });
   },
   {
-    capture: false,
-  },
+    capture: false
+  }
 );
 
 // Hash change handler
@@ -201,13 +191,13 @@ window.addEventListener(
   'hashchange',
   () => {
     const urlParams = Object.fromEntries(
-      new URLSearchParams(window.location.hash.replace(/^#/, '')),
+      new URLSearchParams(window.location.hash.replace(/^#/, ''))
     );
     if (urlParams.url) {
       wml.setup(urlParams.url);
     }
   },
   {
-    capture: false,
-  },
+    capture: false
+  }
 );

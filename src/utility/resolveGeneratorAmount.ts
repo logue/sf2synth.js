@@ -8,7 +8,7 @@ import type { GeneratorValue } from '@/types/SynthesizerTypes';
  * @returns The amount number if found, undefined otherwise
  */
 export function resolveGeneratorAmount(
-  value: GeneratorValue | GeneratorValue[] | undefined,
+  value: GeneratorValue | GeneratorValue[] | undefined
 ): number | undefined {
   if (value === undefined) {
     return undefined;

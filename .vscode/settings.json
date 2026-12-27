@@ -1,30 +1,23 @@
 {
   "[css]": {
-    "editor.defaultFormatter": "biomejs.biome"
+    "editor.defaultFormatter": "rstack.rstack"
   },
   "[html]": {
-    "editor.defaultFormatter": "biomejs.biome"
+    "editor.defaultFormatter": "rstack.rstack"
   },
   "[javascript]": {
-    "editor.defaultFormatter": "biomejs.biome"
+    "editor.defaultFormatter": "rstack.rstack"
   },
   "[json]": {
-    "editor.defaultFormatter": "biomejs.biome"
+    "editor.defaultFormatter": "rstack.rstack"
   },
   "[typescript]": {
-    "editor.defaultFormatter": "biomejs.biome"
+    "editor.defaultFormatter": "rstack.rstack"
   },
   "editor.codeActionsOnSave": {
-    "source.action.useSortedAttributes.biome": "explicit",
-    "source.action.noDuplicateClasses.biome": "explicit",
-    "source.action.useSortedInterfaceMembers.biome": "explicit",
-    "source.action.useSortedPackageJson.biome": "explicit",
-    "source.action.useSortedProperties.biome": "explicit",
-    "source.fixAll.biome": "explicit",
-    "source.fixAll.rslint": "explicit",
-    "source.organizeImports.biome": "explicit"
+    "source.fixAll.rslint": "explicit"
   },
-  "editor.defaultFormatter": "biomejs.biome",
+  "editor.defaultFormatter": "rstack.rstack",
   "editor.formatOnPaste": true,
   "editor.formatOnSave": true,
   "eslint.enable": false,
@@ -34,6 +27,6 @@
   },
   // Enable the experimental TypeScript Go (tsgo) feature for faster TypeScript compilation.
   "js/ts.experimental.useTsgo": true,
-  "notebook.defaultFormatter": "biomejs.biome",
+  "notebook.defaultFormatter": "rstack.rstack",
   "rstack.rslint.enable": true
 }

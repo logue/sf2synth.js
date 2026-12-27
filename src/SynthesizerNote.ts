@@ -22,7 +22,7 @@ export default class SynthesizerNote {
     NO_LOOP: 0,
     CONTINUOUS_LOOP: 1,
     UNUSED: 2,
-    LOOP_UNTIL_NOTE_OFF: 3,
+    LOOP_UNTIL_NOTE_OFF: 3
   };
 
   private readonly ctx: AudioContext;
@@ -62,7 +62,7 @@ export default class SynthesizerNote {
     ctx: AudioContext,
     destination: AudioNode,
     instrument: SynthInstrument,
-    onEnded?: () => void,
+    onEnded?: () => void
   ) {
     this.ctx = ctx;
     this.destination = destination;
@@ -83,7 +83,7 @@ export default class SynthesizerNote {
       modEnvToPitch,
       expression,
       modulation,
-      reverb,
+      reverb
     } = instrument;
     // Validate required fields and provide safe defaults for optional ones
     if (
@@ -104,8 +104,7 @@ export default class SynthesizerNote {
     this.volume = volume ?? 1;
     this.panpot = panpot ?? SynthesizerNote.MIDI_CENTER_VALUE;
     this.pitchBend = pitchBend ?? 0;
-    this.pitchBendSensitivity =
-      pitchBendSensitivity ?? SynthesizerNote.MIDI_CENTER_VALUE;
+    this.pitchBendSensitivity = pitchBendSensitivity ?? SynthesizerNote.MIDI_CENTER_VALUE;
     this.modEnvToPitch = modEnvToPitch ?? 0;
     this.expression = expression ?? SynthesizerNote.MIDI_MAX_VALUE;
     this.modulation = modulation ?? 0;
@@ -152,10 +151,7 @@ export default class SynthesizerNote {
    * @param defaultValue Default value if not finite or non-positive
    * @returns Validated positive finite value
    */
-  private ensurePositiveFinite(
-    value: number,
-    defaultValue: number = 0.001,
-  ): number {
+  private ensurePositiveFinite(value: number, defaultValue: number = 0.001): number {
     return Number.isFinite(value) && value > 0 ? value : defaultValue;
   }
 
@@ -173,22 +169,12 @@ export default class SynthesizerNote {
       modDelay: now + instrument.modDelay,
       volAttack: now + instrument.volDelay + instrument.volAttack,
       modAttack: now + instrument.modDelay + instrument.modAttack,
-      volHold:
-        now + instrument.volDelay + instrument.volAttack + instrument.volHold,
-      modHold:
-        now + instrument.modDelay + instrument.modAttack + instrument.modHold,
+      volHold: now + instrument.volDelay + instrument.volAttack + instrument.volHold,
+      modHold: now + instrument.modDelay + instrument.modAttack + instrument.modHold,
       volDecay:
-        now +
-        instrument.volDelay +
-        instrument.volAttack +
-        instrument.volHold +
-        instrument.volDecay,
+        now + instrument.volDelay + instrument.volAttack + instrument.volHold + instrument.volDecay,
       modDecay:
-        now +
-        instrument.modDelay +
-        instrument.modAttack +
-        instrument.modHold +
-        instrument.modDecay,
+        now + instrument.modDelay + instrument.modAttack + instrument.modHold + instrument.modDecay
     };
   }
 
@@ -197,11 +183,7 @@ export default class SynthesizerNote {
    */
   private setupAudioBuffer(): AudioBuffer {
     const { sampleRate, buffer: sampleBuffer } = this;
-    const audioBuffer = this.ctx.createBuffer(
-      1,
-      sampleBuffer.length,
-      sampleRate,
-    );
+    const audioBuffer = this.ctx.createBuffer(1, sampleBuffer.length, sampleRate);
     const channelData = audioBuffer.getChannelData(0);
 
     for (let i = 0, il = sampleBuffer.length; i < il; ++i) {
@@ -239,15 +221,13 @@ export default class SynthesizerNote {
     // Configure buffer source
     const { bufferSource, audioBuffer } = this;
     bufferSource.buffer = audioBuffer;
-    bufferSource.loop =
-      instrument.sampleModes !== SynthesizerNote.SAMPLE_MODE.NO_LOOP;
+    bufferSource.loop = instrument.sampleModes !== SynthesizerNote.SAMPLE_MODE.NO_LOOP;
     bufferSource.loopStart = loopStart;
     bufferSource.loopEnd = loopEnd;
     this.updatePitchBend(this.pitchBend);
 
     // Configure expression
-    this.expressionGainNode.gain.value =
-      this.expression / SynthesizerNote.MIDI_MAX_VALUE;
+    this.expressionGainNode.gain.value = this.expression / SynthesizerNote.MIDI_MAX_VALUE;
 
     // Configure panner
     this.setupPanner(pan);
@@ -312,15 +292,12 @@ export default class SynthesizerNote {
         0,
         volume *
           (velocity / SynthesizerNote.MIDI_MAX_VALUE) *
-          (1 - instrument.initialAttenuation / 1000),
+          (1 - instrument.initialAttenuation / 1000)
       ),
-      0,
+      0
     );
 
-    const sustainValue = this.ensureFinite(
-      calculatedVolume * (1 - instrument.volSustain),
-      0,
-    );
+    const sustainValue = this.ensureFinite(calculatedVolume * (1 - instrument.volSustain), 0);
 
     const outputGain = this.outputGainNode.gain;
     outputGain.setValueAtTime(0, this.ensureFinite(now, 0));
@@ -328,13 +305,10 @@ export default class SynthesizerNote {
     outputGain.setTargetAtTime(
       calculatedVolume,
       this.ensureFinite(volDelay, 0),
-      this.ensureFinite(instrument.volAttack, 0.001),
+      this.ensureFinite(instrument.volAttack, 0.001)
     );
     outputGain.setValueAtTime(calculatedVolume, this.ensureFinite(volHold, 0));
-    outputGain.linearRampToValueAtTime(
-      sustainValue,
-      this.ensureFinite(volDecay, 0),
-    );
+    outputGain.linearRampToValueAtTime(sustainValue, this.ensureFinite(volDecay, 0));
   }
 
   /**
@@ -347,47 +321,34 @@ export default class SynthesizerNote {
     const { modulator } = this;
 
     const baseFreq = this.ensurePositiveFinite(instrument.initialFilterFc, 350);
-    const peekFreq = this.ensurePositiveFinite(
-      baseFreq + instrument.modEnvToFilterFc,
-      baseFreq,
-    );
+    const peekFreq = this.ensurePositiveFinite(baseFreq + instrument.modEnvToFilterFc, baseFreq);
     const sustainFreq = this.ensurePositiveFinite(
       baseFreq + (peekFreq - baseFreq) * (1 - instrument.modSustain),
-      baseFreq,
+      baseFreq
     );
 
     const qValue = this.ensurePositiveFinite(
-      SynthesizerNote.DEFAULT_Q_VALUE **
-        (instrument.initialFilterQ / SynthesizerNote.Q_DIVISOR),
-      1,
+      SynthesizerNote.DEFAULT_Q_VALUE ** (instrument.initialFilterQ / SynthesizerNote.Q_DIVISOR),
+      1
     );
 
     modulator.Q.setValueAtTime(qValue, this.ensureFinite(now, 0));
     modulator.frequency.value = baseFreq;
     modulator.type = 'lowpass';
     modulator.frequency.setTargetAtTime(
-      this.ensurePositiveFinite(
-        baseFreq / SynthesizerNote.MIDI_MAX_VALUE,
-        0.001,
-      ),
+      this.ensurePositiveFinite(baseFreq / SynthesizerNote.MIDI_MAX_VALUE, 0.001),
       this.ensureFinite(this.ctx.currentTime, 0),
-      0.5,
+      0.5
     );
     modulator.frequency.setValueAtTime(baseFreq, this.ensureFinite(now, 0));
-    modulator.frequency.setValueAtTime(
-      baseFreq,
-      this.ensureFinite(modDelay, 0),
-    );
+    modulator.frequency.setValueAtTime(baseFreq, this.ensureFinite(modDelay, 0));
     modulator.frequency.setTargetAtTime(
       peekFreq,
       this.ensureFinite(modDelay, 0),
-      this.ensureFinite(instrument.modAttack, 0.001),
+      this.ensureFinite(instrument.modAttack, 0.001)
     );
     modulator.frequency.setValueAtTime(peekFreq, this.ensureFinite(modHold, 0));
-    modulator.frequency.exponentialRampToValueAtTime(
-      sustainFreq,
-      this.ensureFinite(modDecay, 0),
-    );
+    modulator.frequency.exponentialRampToValueAtTime(sustainFreq, this.ensureFinite(modDecay, 0));
   }
 
   /**
@@ -421,14 +382,8 @@ export default class SynthesizerNote {
    * Connect audio nodes in the signal chain
    */
   private connectAudioNodes() {
-    const {
-      bufferSource,
-      modulator,
-      panner,
-      expressionGainNode,
-      outputGainNode,
-      instrument,
-    } = this;
+    const { bufferSource, modulator, panner, expressionGainNode, outputGainNode, instrument } =
+      this;
 
     bufferSource.connect(modulator);
     modulator.connect(panner);
@@ -521,31 +476,20 @@ export default class SynthesizerNote {
     }
 
     // Calculate release times
-    const volEndTimeTmp = this.ensureFinite(
-      instrument.volRelease * output.gain.value,
-      0.1,
-    );
+    const volEndTimeTmp = this.ensureFinite(instrument.volRelease * output.gain.value, 0.1);
     const releaseMultiplier = this.ensureFinite(
       1 + release / (release < 0 ? SynthesizerNote.MIDI_CENTER_VALUE : 63),
-      1,
+      1
     );
-    const volEndTime = this.ensureFinite(
-      now + volEndTimeTmp * releaseMultiplier,
-      now + 0.1,
-    );
+    const volEndTime = this.ensureFinite(now + volEndTimeTmp * releaseMultiplier, now + 0.1);
 
     const baseFreq = this.ensurePositiveFinite(instrument.initialFilterFc, 350);
-    const peekFreq = this.ensurePositiveFinite(
-      baseFreq + instrument.modEnvToFilterFc,
-      baseFreq,
-    );
+    const peekFreq = this.ensurePositiveFinite(baseFreq + instrument.modEnvToFilterFc, baseFreq);
     const modEndTimeMultiplier =
-      baseFreq === peekFreq
-        ? 1
-        : (modulator.frequency.value - baseFreq) / (peekFreq - baseFreq);
+      baseFreq === peekFreq ? 1 : (modulator.frequency.value - baseFreq) / (peekFreq - baseFreq);
     const modEndTime = this.ensureFinite(
       now + instrument.modRelease * this.ensureFinite(modEndTimeMultiplier, 1),
-      now + 0.1,
+      now + 0.1
     );
 
     // Apply release envelope based on sample mode
@@ -558,18 +502,8 @@ export default class SynthesizerNote {
    * @param modEndTime Modulation release end time
    * @param baseFreq Base frequency
    */
-  private applySampleModeRelease(
-    volEndTime: number,
-    modEndTime: number,
-    baseFreq: number,
-  ) {
-    const {
-      instrument,
-      bufferSource,
-      outputGainNode: output,
-      modulator,
-      ctx,
-    } = this;
+  private applySampleModeRelease(volEndTime: number, modEndTime: number, baseFreq: number) {
+    const { instrument, bufferSource, outputGainNode: output, modulator, ctx } = this;
     const now = this.ensureFinite(ctx.currentTime, 0);
 
     // Ensure times are valid before using
@@ -592,12 +526,9 @@ export default class SynthesizerNote {
           now,
           validVolEndTime,
           validModEndTime,
-          validBaseFreq,
+          validBaseFreq
         );
-        if (
-          instrument.sampleModes ===
-          SynthesizerNote.SAMPLE_MODE.LOOP_UNTIL_NOTE_OFF
-        ) {
+        if (instrument.sampleModes === SynthesizerNote.SAMPLE_MODE.LOOP_UNTIL_NOTE_OFF) {
           bufferSource.loop = false;
           // eslint-disable-next-line unicorn/no-null -- WebAudio API requires null, not undefined, to clear the buffer
           bufferSource.buffer = null;
@@ -605,10 +536,7 @@ export default class SynthesizerNote {
           try {
             bufferSource.stop(validVolEndTime);
           } catch (error) {
-            console.warn(
-              '[SynthesizerNote] Failed to stop buffer source:',
-              error,
-            );
+            console.warn('[SynthesizerNote] Failed to stop buffer source:', error);
             // Fallback: try stopping immediately
             try {
               bufferSource.stop();
@@ -623,9 +551,7 @@ export default class SynthesizerNote {
         throw new Error('[SynthesizerNote] Detected unused sampleModes');
 
       default:
-        throw new Error(
-          `[SynthesizerNote] ${instrument.sampleModes} is an undefined sampleMode`,
-        );
+        throw new Error(`[SynthesizerNote] ${instrument.sampleModes} is an undefined sampleMode`);
     }
   }
 
@@ -639,36 +565,33 @@ export default class SynthesizerNote {
     now: number,
     volEndTime: number,
     modEndTime: number,
-    baseFreq: number,
+    baseFreq: number
   ) {
     // Volume release
     output.gain.cancelScheduledValues(0);
-    output.gain.setValueAtTime(
-      this.ensureFinite(output.gain.value, 0),
-      this.ensureFinite(now, 0),
-    );
+    output.gain.setValueAtTime(this.ensureFinite(output.gain.value, 0), this.ensureFinite(now, 0));
     output.gain.linearRampToValueAtTime(0, this.ensureFinite(volEndTime, 0));
 
     // Modulation release
     modulator.frequency.cancelScheduledValues(0);
     modulator.frequency.setValueAtTime(
       this.ensurePositiveFinite(modulator.frequency.value, 350),
-      this.ensureFinite(now, 0),
+      this.ensureFinite(now, 0)
     );
     modulator.frequency.exponentialRampToValueAtTime(
       this.ensurePositiveFinite(baseFreq, 350),
-      this.ensureFinite(modEndTime, 0),
+      this.ensureFinite(modEndTime, 0)
     );
 
     // Playback rate release
     bufferSource.playbackRate.cancelScheduledValues(0);
     bufferSource.playbackRate.setValueAtTime(
       this.ensurePositiveFinite(bufferSource.playbackRate.value, 1),
-      this.ensureFinite(now, 0),
+      this.ensureFinite(now, 0)
     );
     bufferSource.playbackRate.exponentialRampToValueAtTime(
       this.ensurePositiveFinite(this.computedPlaybackRate, 1),
-      this.ensureFinite(modEndTime, 0),
+      this.ensureFinite(modEndTime, 0)
     );
   }
 
@@ -695,39 +618,25 @@ export default class SynthesizerNote {
    * Calculate and schedule playback rate envelope
    */
   private schedulePlaybackRate() {
-    const {
-      bufferSource,
-      computedPlaybackRate,
-      startTime,
-      instrument,
-      modEnvToPitch,
-    } = this;
+    const { bufferSource, computedPlaybackRate, startTime, instrument, modEnvToPitch } = this;
     const playbackRate = bufferSource.playbackRate;
-    const modAttack = this.ensureFinite(
-      startTime + instrument.modAttack,
-      this.ctx.currentTime,
-    );
-    const modDecay = this.ensureFinite(
-      modAttack + instrument.modDecay,
-      modAttack,
-    );
+    const modAttack = this.ensureFinite(startTime + instrument.modAttack, this.ctx.currentTime);
+    const modDecay = this.ensureFinite(modAttack + instrument.modDecay, modAttack);
 
     const peekPitch = this.ensureFinite(
-      computedPlaybackRate *
-        SEMITONE_RATIO ** (modEnvToPitch * instrument.scaleTuning),
-      computedPlaybackRate,
+      computedPlaybackRate * SEMITONE_RATIO ** (modEnvToPitch * instrument.scaleTuning),
+      computedPlaybackRate
     );
 
     const sustainPitch = this.ensureFinite(
-      computedPlaybackRate +
-        (peekPitch - computedPlaybackRate) * (1 - instrument.modSustain),
-      computedPlaybackRate,
+      computedPlaybackRate + (peekPitch - computedPlaybackRate) * (1 - instrument.modSustain),
+      computedPlaybackRate
     );
 
     playbackRate.cancelScheduledValues(0);
     playbackRate.setValueAtTime(
       this.ensureFinite(computedPlaybackRate, 1),
-      this.ensureFinite(startTime, this.ctx.currentTime),
+      this.ensureFinite(startTime, this.ctx.currentTime)
     );
     playbackRate.linearRampToValueAtTime(peekPitch, modAttack);
     playbackRate.linearRampToValueAtTime(sustainPitch, modDecay);
@@ -739,8 +648,7 @@ export default class SynthesizerNote {
    */
   public updateExpression(expression: number) {
     this.expression = expression;
-    this.expressionGainNode.gain.value =
-      expression / SynthesizerNote.MIDI_MAX_VALUE;
+    this.expressionGainNode.gain.value = expression / SynthesizerNote.MIDI_MAX_VALUE;
   }
 
   /**
@@ -749,16 +657,12 @@ export default class SynthesizerNote {
    */
   public updatePitchBend(pitchBend: number) {
     const bendRange =
-      pitchBend < 0
-        ? SynthesizerNote.PITCH_BEND_RANGE
-        : SynthesizerNote.PITCH_BEND_MAX;
+      pitchBend < 0 ? SynthesizerNote.PITCH_BEND_RANGE : SynthesizerNote.PITCH_BEND_MAX;
 
     this.computedPlaybackRate =
       this.playbackRate *
       SEMITONE_RATIO **
-        ((pitchBend / bendRange) *
-          this.pitchBendSensitivity *
-          this.instrument.scaleTuning);
+        ((pitchBend / bendRange) * this.pitchBendSensitivity * this.instrument.scaleTuning);
     this.schedulePlaybackRate();
   }
 }

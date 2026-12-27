@@ -23,7 +23,7 @@ export default class WebMidiApi extends WebMidiLink {
    */
   async setup(url?: string): Promise<void> {
     this.midi = await globalThis.navigator.requestMIDIAccess({
-      sysex: true,
+      sysex: true
     });
     await super.setup(url);
   }
@@ -35,13 +35,11 @@ export default class WebMidiApi extends WebMidiLink {
     // コールバック実行
     super.callback();
     if (!this.midi) {
-      throw new Error(
-        '[sf2synth] Web MIDI API is not supported in this environment.',
-      );
+      throw new Error('[sf2synth] Web MIDI API is not supported in this environment.');
     }
     // Web MIDI APIを待ち受け
-    this.midi.inputs.forEach((input) => {
-      input.onmidimessage = (msg) => {
+    this.midi.inputs.forEach(input => {
+      input.onmidimessage = msg => {
         if (msg.data) {
           super.processMidiMessage(Array.from(msg.data));
         }

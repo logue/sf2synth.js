@@ -187,5 +187,5 @@ export const defaultGeneratorTable: GeneratorTable = {
   exclusiveClass: undefined,
   overridingRootKey: undefined,
   unused5: undefined, // 59
-  endOper: undefined,
+  endOper: undefined
 };

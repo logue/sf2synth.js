@@ -27,6 +27,7 @@ export default class Loader {
 
   private readonly url: string;
   private readonly cache: boolean;
+  private readonly placeholder: HTMLElement;
   private readonly callback: (data: ArrayBuffer | Uint8Array) => void;
   private alert: HTMLDivElement = document.createElement('div');
   private message: HTMLParagraphElement = document.createElement('p');
@@ -45,10 +46,11 @@ export default class Loader {
     url: string,
     placeholder: HTMLElement,
     cache: boolean,
-    callback: (data: ArrayBuffer | Uint8Array) => void,
+    callback: (data: ArrayBuffer | Uint8Array) => void
   ) {
     this.url = url;
     this.cache = cache;
+    this.placeholder = placeholder;
     this.callback = callback;
 
     this.createUIElements();
@@ -59,18 +61,12 @@ export default class Loader {
    * Create UI elements for loading progress
    */
   private createUIElements() {
-    this.alert = this.createElement(
-      'div',
-      Loader.CLASS_ALERT_WARNING,
-    ) as HTMLDivElement;
+    this.alert = this.createElement('div', Loader.CLASS_ALERT_WARNING) as HTMLDivElement;
     this.message = this.createElement('p') as HTMLParagraphElement;
     this.message.innerText = Loader.MSG_LOADING;
 
     this.progressOuter = this.createProgressBar();
-    this.progress = this.createElement(
-      'div',
-      Loader.CLASS_PROGRESS_BAR,
-    ) as HTMLDivElement;
+    this.progress = this.createElement('div', Loader.CLASS_PROGRESS_BAR) as HTMLDivElement;
 
     this.progressOuter.appendChild(this.progress);
     this.alert.appendChild(this.message);
@@ -95,10 +91,7 @@ export default class Loader {
    * Create progress bar element
    */
   private createProgressBar(): HTMLDivElement {
-    const progressOuter = this.createElement(
-      'div',
-      Loader.CLASS_PROGRESS,
-    ) as HTMLDivElement;
+    const progressOuter = this.createElement('div', Loader.CLASS_PROGRESS) as HTMLDivElement;
     progressOuter.role = 'progressbar';
     progressOuter.ariaLabel = 'Loading Progress';
     progressOuter.ariaValueMin = '0';
@@ -113,9 +106,7 @@ export default class Loader {
    * @param total Total bytes
    */
   private onProgress(current: number, total: number) {
-    const percentCompleted = Math.floor(
-      (current / total) * Loader.PROGRESS_MAX,
-    );
+    const percentCompleted = Math.floor((current / total) * Loader.PROGRESS_MAX);
     this.updateProgress(percentCompleted);
   }
 
@@ -152,6 +143,8 @@ export default class Loader {
       console.error('[Loader] Error occurred:', error);
     }
     requestAnimationFrame(() => {
+      // 音源の解析に失敗した場合、アラートは既にDOMから外れているため、描画途中のUIと置き換える
+      this.placeholder.replaceChildren(this.alert);
       this.alert.className = Loader.CLASS_ALERT_DANGER;
       this.message.innerText = Loader.MSG_ERROR;
       this.progressOuter.style.display = 'none';
@@ -198,26 +191,19 @@ export default class Loader {
    */
   private async loadFromNetwork(cache: Cache) {
     const response = await fetch(this.url, {
-      method: Loader.FETCH_METHOD,
-    }).catch((error) => {
+      method: Loader.FETCH_METHOD
+    }).catch(error => {
       this.onError(error);
       return undefined;
     });
 
     if (!response?.ok) {
-      this.onError(
-        new Error(
-          `Failed to fetch: ${response?.status} ${response?.statusText}`,
-        ),
-      );
+      this.onError(new Error(`Failed to fetch: ${response?.status} ${response?.statusText}`));
       return;
     }
 
     const cloned = response.clone();
-    const contentLength = Number.parseInt(
-      response.headers.get('Content-Length') || '0',
-      10,
-    );
+    const contentLength = Number.parseInt(response.headers.get('Content-Length') || '0', 10);
 
     const data = await this.readResponseBody(cloned, contentLength);
 
@@ -232,10 +218,7 @@ export default class Loader {
    * @param response Response object
    * @param  contentLength Total content length in bytes
    */
-  private async readResponseBody(
-    response: Response,
-    contentLength: number,
-  ): Promise<Uint8Array> {
+  private async readResponseBody(response: Response, contentLength: number): Promise<Uint8Array> {
     const reader = response.body?.getReader();
     if (!reader) {
       throw new Error('[Loader] Read response failed.');

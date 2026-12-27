@@ -4,7 +4,7 @@ import type {
   ParserOptions,
   PresetHeader,
   PresetZone,
-  SampleHeader,
+  SampleHeader
 } from '@/interfaces/SynthesizerInterface';
 import type { RiffChunk } from '@/types/RiffChunk';
 import type { RiffOptions } from '@/types/RiffOptions';
@@ -18,7 +18,7 @@ import type {
   ModGenBundle,
   ModulatorBundle,
   PresetDefinition,
-  ZoneInfo,
+  ZoneInfo
 } from '@/types/SynthesizerTypes';
 
 import { Riff } from '@/Riff';
@@ -97,12 +97,7 @@ export default class Parser {
    * @returns Signature string
    */
   private readSignature(data: Uint8Array, offset: number): string {
-    return String.fromCodePoint(
-      data[offset],
-      data[offset + 1],
-      data[offset + 2],
-      data[offset + 3],
-    );
+    return String.fromCodePoint(data[offset], data[offset + 1], data[offset + 2], data[offset + 3]);
   }
 
   /**
@@ -113,9 +108,7 @@ export default class Parser {
    */
   private validateChunkType(chunk: RiffChunk, expectedType: string): void {
     if (chunk.type !== expectedType) {
-      throw new Error(
-        `invalid chunk type: expected '${expectedType}', got '${chunk.type}'`,
-      );
+      throw new Error(`invalid chunk type: expected '${expectedType}', got '${chunk.type}'`);
     }
   }
 
@@ -127,9 +120,7 @@ export default class Parser {
    */
   private validateSignature(signature: string, expected: string): void {
     if (signature !== expected) {
-      throw new Error(
-        `invalid signature: expected '${expected}', got '${signature}'`,
-      );
+      throw new Error(`invalid signature: expected '${expected}', got '${signature}'`);
     }
   }
 
@@ -137,10 +128,7 @@ export default class Parser {
     const input = this.input;
     const sourceBuffer =
       input instanceof Uint8Array
-        ? (input.buffer as ArrayBuffer).slice(
-            input.byteOffset,
-            input.byteOffset + input.byteLength,
-          )
+        ? (input.buffer as ArrayBuffer).slice(input.byteOffset, input.byteOffset + input.byteLength)
         : input;
 
     const parser = new Riff(sourceBuffer, this.parserOption);
@@ -148,7 +136,7 @@ export default class Parser {
     parser.parse();
     if (parser.chunkList.length !== Parser.EXPECTED_RIFF_CHUNKS) {
       throw new Error(
-        `wrong chunk length: expected ${Parser.EXPECTED_RIFF_CHUNKS}, got ${parser.chunkList.length}`,
+        `wrong chunk length: expected ${Parser.EXPECTED_RIFF_CHUNKS}, got ${parser.chunkList.length}`
       );
     }
 
@@ -169,12 +157,12 @@ export default class Parser {
 
     const parser = new Riff(data, {
       index: ip,
-      length: chunk.size - Parser.CHUNK_ID_SIZE,
+      length: chunk.size - Parser.CHUNK_ID_SIZE
     });
     parser.parse();
     if (parser.getNumberOfChunks() !== Parser.EXPECTED_SFBK_CHUNKS) {
       throw new Error(
-        `invalid sfbk structure: expected ${Parser.EXPECTED_SFBK_CHUNKS} chunks, got ${parser.getNumberOfChunks()}`,
+        `invalid sfbk structure: expected ${Parser.EXPECTED_SFBK_CHUNKS} chunks, got ${parser.getNumberOfChunks()}`
       );
     }
 
@@ -198,7 +186,7 @@ export default class Parser {
 
     const parser = new Riff(data, {
       index: ip,
-      length: chunk.size - Parser.CHUNK_ID_SIZE,
+      length: chunk.size - Parser.CHUNK_ID_SIZE
     });
     parser.parse();
   }
@@ -215,12 +203,12 @@ export default class Parser {
 
     const parser = new Riff(data, {
       index: ip,
-      length: chunk.size - Parser.CHUNK_ID_SIZE,
+      length: chunk.size - Parser.CHUNK_ID_SIZE
     });
     parser.parse();
     if (parser.chunkList.length !== Parser.EXPECTED_SDTA_CHUNKS) {
       throw new Error(
-        `invalid sdta structure: expected ${Parser.EXPECTED_SDTA_CHUNKS} chunk, got ${parser.chunkList.length}`,
+        `invalid sdta structure: expected ${Parser.EXPECTED_SDTA_CHUNKS} chunk, got ${parser.chunkList.length}`
       );
     }
     this.samplingData = parser.getChunk(0);
@@ -241,13 +229,13 @@ export default class Parser {
 
     const parser = new Riff(data, {
       index: ip,
-      length: chunk.size - Parser.CHUNK_ID_SIZE,
+      length: chunk.size - Parser.CHUNK_ID_SIZE
     });
     parser.parse();
 
     if (parser.getNumberOfChunks() !== Parser.EXPECTED_PDTA_CHUNKS) {
       throw new Error(
-        `invalid pdta chunk: expected ${Parser.EXPECTED_PDTA_CHUNKS} chunks, got ${parser.getNumberOfChunks()}`,
+        `invalid pdta chunk: expected ${Parser.EXPECTED_PDTA_CHUNKS} chunks, got ${parser.getNumberOfChunks()}`
       );
     }
 
@@ -282,24 +270,9 @@ export default class Parser {
         preset: data[ip++] | (data[ip++] << 8),
         bank: data[ip++] | (data[ip++] << 8),
         presetBagIndex: data[ip++] | (data[ip++] << 8),
-        library:
-          (data[ip++] |
-            (data[ip++] << 8) |
-            (data[ip++] << 16) |
-            (data[ip++] << 24)) >>>
-          0,
-        genre:
-          (data[ip++] |
-            (data[ip++] << 8) |
-            (data[ip++] << 16) |
-            (data[ip++] << 24)) >>>
-          0,
-        morphology:
-          (data[ip++] |
-            (data[ip++] << 8) |
-            (data[ip++] << 16) |
-            (data[ip++] << 24)) >>>
-          0,
+        library: (data[ip++] | (data[ip++] << 8) | (data[ip++] << 16) | (data[ip++] << 24)) >>> 0,
+        genre: (data[ip++] | (data[ip++] << 8) | (data[ip++] << 16) | (data[ip++] << 24)) >>> 0,
+        morphology: (data[ip++] | (data[ip++] << 8) | (data[ip++] << 16) | (data[ip++] << 24)) >>> 0
       });
     }
   }
@@ -319,7 +292,7 @@ export default class Parser {
     while (ip < size) {
       presetZone.push({
         presetGeneratorIndex: data[ip++] | (data[ip++] << 8),
-        presetModulatorIndex: data[ip++] | (data[ip++] << 8),
+        presetModulatorIndex: data[ip++] | (data[ip++] << 8)
       });
     }
   }
@@ -350,10 +323,8 @@ export default class Parser {
       const nameEnd = ip + 20;
       ip = nameEnd;
       instrument.push({
-        instrumentName: String.fromCodePoint(
-          ...Array.from(data.subarray(ip - 20, nameEnd)),
-        ),
-        instrumentBagIndex: data[ip++] | (data[ip++] << 8),
+        instrumentName: String.fromCodePoint(...Array.from(data.subarray(ip - 20, nameEnd))),
+        instrumentBagIndex: data[ip++] | (data[ip++] << 8)
       });
     }
   }
@@ -369,7 +340,7 @@ export default class Parser {
     while (ip < size) {
       instrumentZone.push({
         instrumentGeneratorIndex: data[ip++] | (data[ip++] << 8),
-        instrumentModulatorIndex: data[ip++] | (data[ip++] << 8),
+        instrumentModulatorIndex: data[ip++] | (data[ip++] << 8)
       });
     }
   }
@@ -426,7 +397,7 @@ export default class Parser {
 
     while (ip < size) {
       const sampleName = String.fromCodePoint(
-        ...Array.from(data.subarray(ip, ip + Parser.NAME_SIZE)),
+        ...Array.from(data.subarray(ip, ip + Parser.NAME_SIZE))
       );
       ip += Parser.NAME_SIZE;
 
@@ -450,11 +421,8 @@ export default class Parser {
 
       let sample: Int16Array = new Int16Array(
         new Uint8Array(
-          data.subarray(
-            samplingData.offset + start * 2,
-            samplingData.offset + end * 2,
-          ),
-        ).buffer,
+          data.subarray(samplingData.offset + start * 2, samplingData.offset + end * 2)
+        ).buffer
       );
 
       startLoop -= start;
@@ -480,15 +448,12 @@ export default class Parser {
         originalPitch,
         pitchCorrection,
         sampleLink,
-        sampleType,
+        sampleType
       });
     }
   }
 
-  private adjustSampleData(
-    sample: Int16Array,
-    sampleRate: number,
-  ): AdjustedSampleData {
+  private adjustSampleData(sample: Int16Array, sampleRate: number): AdjustedSampleData {
     let newSample: Int16Array;
     let i: number;
     let il: number;
@@ -510,7 +475,7 @@ export default class Parser {
 
     return {
       sample,
-      multiply,
+      multiply
     };
   }
 
@@ -536,8 +501,8 @@ export default class Parser {
             code,
             amount: data[ip] | (((data[ip + 1] << 8) << 16) >> 16),
             lo: data[ip++],
-            hi: data[ip++],
-          },
+            hi: data[ip++]
+          }
         });
       } else {
         // Amount
@@ -554,16 +519,16 @@ export default class Parser {
               value: {
                 amount: undefined,
                 lo: data[ip++],
-                hi: data[ip++],
-              },
+                hi: data[ip++]
+              }
             });
             break;
           default:
             output.push({
               type: key,
               value: {
-                amount: data[ip++] | (((data[ip++] << 8) << 16) >> 16),
-              },
+                amount: data[ip++] | (((data[ip++] << 8) << 16) >> 16)
+              }
             });
             break;
         }
@@ -597,8 +562,8 @@ export default class Parser {
             code,
             amount: data[ip] | (((data[ip + 1] << 8) << 16) >> 16),
             lo: data[ip++],
-            hi: data[ip++],
-          },
+            hi: data[ip++]
+          }
         });
         continue;
       }
@@ -616,16 +581,16 @@ export default class Parser {
             value: {
               amount: undefined,
               lo: data[ip++],
-              hi: data[ip++],
-            },
+              hi: data[ip++]
+            }
           });
           break;
         default:
           output.push({
             type: key,
             value: {
-              amount: data[ip++] | (((data[ip++] << 8) << 16) >> 16),
-            },
+              amount: data[ip++] | (((data[ip++] << 8) << 16) >> 16)
+            }
           });
           break;
       }
@@ -651,9 +616,7 @@ export default class Parser {
     // instrument -> instrument bag -> generator / modulator
     for (i = 0, il = instrument.length; i < il; ++i) {
       bagIndex = instrument[i].instrumentBagIndex;
-      bagIndexEnd = instrument[i + 1]
-        ? instrument[i + 1].instrumentBagIndex
-        : zone.length;
+      bagIndexEnd = instrument[i + 1] ? instrument[i + 1].instrumentBagIndex : zone.length;
       zoneInfo = [];
 
       // instrument bag
@@ -665,13 +628,13 @@ export default class Parser {
           generator: instrumentGenerator.generator,
           generatorSequence: instrumentGenerator.generatorInfo,
           modulator: instrumentModulator.modulator,
-          modulatorSequence: instrumentModulator.modulatorInfo,
+          modulatorSequence: instrumentModulator.modulatorInfo
         });
       }
 
       output.push({
         name: instrument[i].instrumentName,
-        info: zoneInfo,
+        info: zoneInfo
       });
     }
 
@@ -708,100 +671,83 @@ export default class Parser {
           generator: presetGenerator.generator,
           generatorSequence: presetGenerator.generatorInfo,
           modulator: presetModulator.modulator,
-          modulatorSequence: presetModulator.modulatorInfo,
+          modulatorSequence: presetModulator.modulatorInfo
         });
 
         const genInst = presetGenerator.generator.instrument;
         const modInst = presetModulator.modulator.instrument;
 
-        instrument =
-          resolveGeneratorAmount(genInst) ?? resolveGeneratorAmount(modInst);
+        instrument = resolveGeneratorAmount(genInst) ?? resolveGeneratorAmount(modInst);
       }
 
       output.push({
         name: preset[i].presetName,
         info: zoneInfo,
         header: preset[i],
-        instrument,
+        instrument
       });
     }
 
     return output;
   }
 
-  private createInstrumentGenerator_(
-    zone: InstrumentZone[],
-    index: number,
-  ): GeneratorBundle {
+  private createInstrumentGenerator_(zone: InstrumentZone[], index: number): GeneratorBundle {
     const modgen = this.createBagModGen(
       zone,
       zone[index].instrumentGeneratorIndex,
       zone[index + 1]
         ? zone[index + 1].instrumentGeneratorIndex
         : this.instrumentZoneGenerator.length,
-      this.instrumentZoneGenerator,
+      this.instrumentZoneGenerator
     );
 
     return {
       generator: modgen.modgen,
-      generatorInfo: modgen.modgenInfo,
+      generatorInfo: modgen.modgenInfo
     };
   }
 
-  private createInstrumentModulator_(
-    zone: InstrumentZone[],
-    index: number,
-  ): ModulatorBundle {
+  private createInstrumentModulator_(zone: InstrumentZone[], index: number): ModulatorBundle {
     const modgen = this.createBagModGen(
       zone,
       zone[index].instrumentModulatorIndex,
       zone[index + 1]
         ? zone[index + 1].instrumentModulatorIndex
         : this.instrumentZoneModulator.length,
-      this.instrumentZoneModulator,
+      this.instrumentZoneModulator
     );
 
     return {
       modulator: modgen.modgen,
-      modulatorInfo: modgen.modgenInfo,
+      modulatorInfo: modgen.modgenInfo
     };
   }
 
-  private createPresetGenerator_(
-    zone: PresetZone[],
-    index: number,
-  ): GeneratorBundle {
+  private createPresetGenerator_(zone: PresetZone[], index: number): GeneratorBundle {
     const modgen = this.createBagModGen(
       zone,
       zone[index].presetGeneratorIndex,
-      zone[index + 1]
-        ? zone[index + 1].presetGeneratorIndex
-        : this.presetZoneGenerator.length,
-      this.presetZoneGenerator,
+      zone[index + 1] ? zone[index + 1].presetGeneratorIndex : this.presetZoneGenerator.length,
+      this.presetZoneGenerator
     );
 
     return {
       generator: modgen.modgen,
-      generatorInfo: modgen.modgenInfo,
+      generatorInfo: modgen.modgenInfo
     };
   }
 
-  private createPresetModulator_(
-    zone: PresetZone[],
-    index: number,
-  ): ModulatorBundle {
+  private createPresetModulator_(zone: PresetZone[], index: number): ModulatorBundle {
     const modgen = this.createBagModGen(
       zone,
       zone[index].presetModulatorIndex,
-      zone[index + 1]
-        ? zone[index + 1].presetModulatorIndex
-        : this.presetZoneModulator.length,
-      this.presetZoneModulator,
+      zone[index + 1] ? zone[index + 1].presetModulatorIndex : this.presetZoneModulator.length,
+      this.presetZoneModulator
     );
 
     return {
       modulator: modgen.modgen,
-      modulatorInfo: modgen.modgenInfo,
+      modulatorInfo: modgen.modgenInfo
     };
   }
 
@@ -809,7 +755,7 @@ export default class Parser {
     _zone: InstrumentZone[] | PresetZone[],
     indexStart: number,
     indexEnd: number,
-    zoneModGen: GeneratorEntry[],
+    zoneModGen: GeneratorEntry[]
   ): ModGenBundle {
     const modgenInfo: GeneratorEntry[] = [];
     const modgen: ModGen = {
@@ -817,8 +763,8 @@ export default class Parser {
       keyRange: {
         amount: undefined,
         hi: 127,
-        lo: 0,
-      },
+        lo: 0
+      }
     }; // TODO
     let info: GeneratorEntry;
     let i: number;
@@ -831,18 +777,14 @@ export default class Parser {
       if (info.type === 'unknown') {
         modgen.unknown.push(info.value);
       } else {
-        (
-          modgen as Record<
-            string,
-            GeneratorValue | GeneratorValue[] | undefined
-          >
-        )[info.type] = info.value;
+        (modgen as Record<string, GeneratorValue | GeneratorValue[] | undefined>)[info.type] =
+          info.value;
       }
     }
 
     return {
       modgen,
-      modgenInfo,
+      modgenInfo
     };
   }
 }

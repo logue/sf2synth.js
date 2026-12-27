@@ -1,14 +1,7 @@
 {
   "extends": "@tsconfig/node-lts/tsconfig.json",
-  "include": [
-    "env.d.ts",
-    "src/**/*"
-  ],
-  "exclude": [
-    "**/node_modules",
-    "**/.*/",
-    "src/**/__tests__/*"
-  ],
+  "include": ["env.d.ts", "src/**/*"],
+  "exclude": ["**/node_modules", "**/.*/", "src/**/__tests__/*"],
   "compilerOptions": {
     "declaration": true,
     "emitDeclarationOnly": true,
@@ -21,21 +14,14 @@
     "noUnusedParameters": true,
     "outDir": "dist",
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./src/*"]
     },
     "resolveJsonModule": true,
     "rootDir": "src",
+    "stripInternal": true,
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.rslib.tsbuildinfo",
-    "types": [
-      "@rslib/core/types",
-      "node"
-    ],
+    "types": ["rstack/types", "node"],
     "useDefineForClassFields": true,
-    "lib": [
-      "DOM",
-      "ESNext"
-    ]
+    "lib": ["DOM", "ESNext"]
   }
 }

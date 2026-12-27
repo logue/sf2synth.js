@@ -1,10 +1,4 @@
 {
-  "recommendations": [
-    "biomejs.biome",
-    "rstack.rstack"
-  ],
-  "unwantedRecommendations": [
-    "rstack.rslint",
-    "rstack.rstest"
-  ]
+  "recommendations": ["EditorConfig.EditorConfig", "rstack.rstack"],
+  "unwantedRecommendations": ["rstack.rslint", "rstack.rstest"]
 }

@@ -4,6 +4,7 @@ import Parser from '@/SoundFontParser';
 import WebMidiApi from '@/WebMidiApi';
 import WebMidiLink from '@/WebMidiLink';
 import { Meta } from '@/types/Meta';
+/** @internal Removed from the type definitions, as the package has no SCSS file. */
 import '@/WebMidiLink.scss';
 
 const SoundFont: SoundFont2Synth = {
@@ -11,7 +12,7 @@ const SoundFont: SoundFont2Synth = {
   build: Meta.date,
   WebMidiLink,
   WebMidiApi,
-  Parser,
+  Parser
 } as const;
 
 export default SoundFont;

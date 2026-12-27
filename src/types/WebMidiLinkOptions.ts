@@ -28,6 +28,6 @@ export const WebMidiLinkOptions: WebMidiLinkOptions = {
   url: DEFAULT_SOUNDFONT_URL,
   placeholder: 'wml',
   messageOptions: {
-    targetOrigin: '*',
-  },
+    targetOrigin: '*'
+  }
 };

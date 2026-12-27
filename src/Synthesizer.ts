@@ -8,17 +8,14 @@ import type {
   ParsedInstrument,
   ParsedZoneInfo,
   SampleHeaderInfo,
-  SynthInstrument,
+  SynthInstrument
 } from '@/interfaces/SynthesizerInterface';
 import type { GeneratorValue, SynthesizerMode } from '@/types/SynthesizerTypes';
 
 import { CENTS_PER_OCTAVE, SEMITONE_RATIO } from '@/Constants';
 import Parser from '@/SoundFontParser';
 import SynthesizerNote from '@/SynthesizerNote';
-import {
-  defaultGeneratorTable,
-  type GeneratorKey,
-} from '@/types/GeneratorTable';
+import { defaultGeneratorTable, type GeneratorKey } from '@/types/GeneratorTable';
 import { resolveGeneratorAmount } from '@/utility/resolveGeneratorAmount';
 
 /**
@@ -76,7 +73,7 @@ export default class Synthesizer {
     'Pitch Bend',
     '',
     'Rev.',
-    '',
+    ''
   ];
 
   private input: Uint8Array;
@@ -135,56 +132,52 @@ export default class Synthesizer {
     this.channelInstrument = new Array(Synthesizer.MIDI_CHANNELS).fill(0);
     this.channelBank = new Array(Synthesizer.MIDI_CHANNELS).fill(0);
     this.channelBank[Synthesizer.DRUM_CHANNEL] = Synthesizer.PERCUSSION_BANK_XG;
-    this.channelVolume = new Array(Synthesizer.MIDI_CHANNELS).fill(
-      Synthesizer.DEFAULT_VOLUME,
-    );
+    this.channelVolume = new Array(Synthesizer.MIDI_CHANNELS).fill(Synthesizer.DEFAULT_VOLUME);
     this.channelPanpot = new Array(Synthesizer.MIDI_CHANNELS).fill(
-      Synthesizer.DEFAULT_CHANNEL_VALUE,
+      Synthesizer.DEFAULT_CHANNEL_VALUE
     );
     this.channelPitchBend = new Array(Synthesizer.MIDI_CHANNELS).fill(0);
-    this.channelPitchBendSensitivity = new Array(
-      Synthesizer.MIDI_CHANNELS,
-    ).fill(Synthesizer.DEFAULT_PITCH_BEND_SENSITIVITY);
+    this.channelPitchBendSensitivity = new Array(Synthesizer.MIDI_CHANNELS).fill(
+      Synthesizer.DEFAULT_PITCH_BEND_SENSITIVITY
+    );
     this.channelExpression = new Array(Synthesizer.MIDI_CHANNELS).fill(
-      Synthesizer.DEFAULT_EXPRESSION,
+      Synthesizer.DEFAULT_EXPRESSION
     );
     this.channelAttack = new Array(Synthesizer.MIDI_CHANNELS).fill(
-      Synthesizer.DEFAULT_CHANNEL_VALUE,
+      Synthesizer.DEFAULT_CHANNEL_VALUE
     );
     this.channelDecay = new Array(Synthesizer.MIDI_CHANNELS).fill(
-      Synthesizer.DEFAULT_CHANNEL_VALUE,
+      Synthesizer.DEFAULT_CHANNEL_VALUE
     );
     this.channelSustain = new Array(Synthesizer.MIDI_CHANNELS).fill(
-      Synthesizer.DEFAULT_CHANNEL_VALUE,
+      Synthesizer.DEFAULT_CHANNEL_VALUE
     );
     this.channelRelease = new Array(Synthesizer.MIDI_CHANNELS).fill(
-      Synthesizer.DEFAULT_CHANNEL_VALUE,
+      Synthesizer.DEFAULT_CHANNEL_VALUE
     );
 
     this.channelHold = new Array(Synthesizer.MIDI_CHANNELS).fill(false);
     this.channelHarmonicContent = new Array(Synthesizer.MIDI_CHANNELS).fill(
-      Synthesizer.DEFAULT_CHANNEL_VALUE,
+      Synthesizer.DEFAULT_CHANNEL_VALUE
     );
     this.channelCutOffFrequency = new Array(Synthesizer.MIDI_CHANNELS).fill(
-      Synthesizer.DEFAULT_CHANNEL_VALUE,
+      Synthesizer.DEFAULT_CHANNEL_VALUE
     );
     this.mode = 'GM2';
     this.programSet = [];
     this.channelMute = new Array(Synthesizer.MIDI_CHANNELS).fill(false);
     this.currentNoteOn = Array.from(
       {
-        length: Synthesizer.MIDI_CHANNELS,
+        length: Synthesizer.MIDI_CHANNELS
       },
-      () => [],
+      () => []
     );
     this.masterVolume = Synthesizer.MASTER_VOLUME_DEFAULT;
 
     this.percussionPart = new Array(Synthesizer.MIDI_CHANNELS).fill(false);
     this.percussionPart[Synthesizer.DRUM_CHANNEL] = true;
 
-    this.percussionVolume = new Array(Synthesizer.MIDI_KEYS).fill(
-      Synthesizer.DEFAULT_EXPRESSION,
-    );
+    this.percussionVolume = new Array(Synthesizer.MIDI_KEYS).fill(Synthesizer.DEFAULT_EXPRESSION);
 
     this.programSet = [];
 
@@ -199,7 +192,7 @@ export default class Synthesizer {
 
     for (i = 0; i < Synthesizer.MIDI_CHANNELS; ++i) {
       this.reverb[i] = new Reverb(this.ctx, {
-        noise: 'violet',
+        noise: 'violet'
       });
       // フィルタを定義
       this.filter[i] = this.ctx.createBiquadFilter();
@@ -218,12 +211,13 @@ export default class Synthesizer {
 
     /** 交差していない */
     this.intersection = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          (entry.target as HTMLElement).dataset.isIntersecting =
-            entry.isIntersecting ? 'true' : 'false';
+      entries =>
+        entries.forEach(entry => {
+          (entry.target as HTMLElement).dataset.isIntersecting = entry.isIntersecting
+            ? 'true'
+            : 'false';
         }),
-      {},
+      {}
     );
 
     /** タイマーのスレッド */
@@ -252,15 +246,15 @@ export default class Synthesizer {
     // Defreeze AudioContext for iOS and desktop mouse gestures.
     document.addEventListener('touchstart', resumeAudioContext, {
       once: true,
-      passive: true,
+      passive: true
     });
     document.addEventListener('pointerdown', resumeAudioContext, {
       once: true,
-      passive: true,
+      passive: true
     });
     document.addEventListener('mousedown', resumeAudioContext, {
       once: true,
-      passive: true,
+      passive: true
     });
 
     return ctx;
@@ -319,15 +313,15 @@ export default class Synthesizer {
     */
 
     if (this.element) {
-      const modeElement: HTMLDivElement | null =
-        this.element.querySelector('.header .keys div');
+      const modeElement: HTMLDivElement | null = this.element.querySelector('.header .keys div');
       if (modeElement) {
         modeElement.innerText = `${mode} Mode`;
       }
-      const bankSelectElement: NodeListOf<HTMLSelectElement> =
-        this.element.querySelectorAll('.instrument .bank > select');
+      const bankSelectElement: NodeListOf<HTMLSelectElement> = this.element.querySelectorAll(
+        '.instrument .bank > select'
+      );
 
-      bankSelectElement.forEach((element) => {
+      bankSelectElement.forEach(element => {
         element.disabled = mode === 'GM';
       });
       this.element.dataset.mode = mode;
@@ -356,7 +350,7 @@ export default class Synthesizer {
     // 新しいSoundFontをロード
     this.input = input;
     this.parser = new Parser(input, {
-      sampleRate: this.ctx.sampleRate,
+      sampleRate: this.ctx.sampleRate
     });
     /*
     console.info(
@@ -398,7 +392,7 @@ export default class Synthesizer {
 
     const programSet: string[][] = [];
 
-    presets.forEach((preset) => {
+    presets.forEach(preset => {
       presetNumber = preset.header.preset;
       bankNumber = preset.header.bank;
       presetName = preset.name.replace(/\0*$/, '');
@@ -417,7 +411,7 @@ export default class Synthesizer {
       bank = banks[bankNumber] ?? [];
       banks[bankNumber] = bank;
       bank[presetNumber] = {
-        name: presetName,
+        name: presetName
       };
       const presetEntry = bank[presetNumber];
       if (!presetEntry) {
@@ -439,11 +433,7 @@ export default class Synthesizer {
     return banks;
   }
 
-  public createNoteInfo(
-    parser: Parser,
-    info: ParsedZoneInfo,
-    preset: InstrumentPreset,
-  ) {
+  public createNoteInfo(parser: Parser, info: ParsedZoneInfo, preset: InstrumentPreset) {
     const generator: GeneratorMap | 'reverbEffectSend' = info.generator;
 
     if (!generator.keyRange || !generator.sampleID) {
@@ -486,11 +476,7 @@ export default class Synthesizer {
 
     const sampleModes: number = this.getModGenAmount(generator, 'sampleModes');
 
-    for (
-      let i = generator.keyRange.lo, il = generator.keyRange.hi;
-      i <= il;
-      ++i
-    ) {
+    for (let i = generator.keyRange.lo, il = generator.keyRange.hi; i <= il; ++i) {
       if (preset[i]) {
         continue;
       }
@@ -509,8 +495,7 @@ export default class Synthesizer {
             sampleHeader.pitchCorrection / Synthesizer.MODULATION_DIVISOR) *
             scale),
         modEnvToPitch:
-          this.getModGenAmount(generator, 'modEnvToPitch') /
-          Synthesizer.MODULATION_DIVISOR,
+          this.getModGenAmount(generator, 'modEnvToPitch') / Synthesizer.MODULATION_DIVISOR,
         scaleTuning: scale,
         start:
           this.getModGenAmount(generator, 'startAddrsCoarseOffset') *
@@ -564,36 +549,24 @@ export default class Synthesizer {
         modRelease: 2 ** (modRelease / CENTS_PER_OCTAVE),
         initialFilterFc:
           Synthesizer.BASE_FREQUENCY_HZ *
-          2 **
-            (this.getModGenAmount(generator, 'initialFilterFc') /
-              CENTS_PER_OCTAVE),
+          2 ** (this.getModGenAmount(generator, 'initialFilterFc') / CENTS_PER_OCTAVE),
         modEnvToFilterFc:
-          this.getModGenAmount(generator, 'modEnvToFilterFc') /
-          Synthesizer.MODULATION_DIVISOR,
+          this.getModGenAmount(generator, 'modEnvToFilterFc') / Synthesizer.MODULATION_DIVISOR,
         initialFilterQ:
-          this.getModGenAmount(generator, 'initialFilterQ') /
-          Synthesizer.FILTER_Q_DIVISOR,
+          this.getModGenAmount(generator, 'initialFilterQ') / Synthesizer.FILTER_Q_DIVISOR,
         reverbEffectSend: 40 / Synthesizer.REVERB_SEND_DIVISOR,
         initialAttenuation:
-          this.getModGenAmount(generator, 'initialAttenuation') /
-          Synthesizer.ATTENUATION_DIVISOR,
+          this.getModGenAmount(generator, 'initialAttenuation') / Synthesizer.ATTENUATION_DIVISOR,
         freqVibLFO:
           Synthesizer.BASE_FREQUENCY_HZ *
-          2 **
-            (this.getModGenAmount(generator, 'freqVibLFO') / CENTS_PER_OCTAVE),
-        pan: this.getModGenAmount(generator, 'pan') / Synthesizer.PAN_DIVISOR,
+          2 ** (this.getModGenAmount(generator, 'freqVibLFO') / CENTS_PER_OCTAVE),
+        pan: this.getModGenAmount(generator, 'pan') / Synthesizer.PAN_DIVISOR
       };
     }
   }
 
-  getModGenAmount(
-    generator: GeneratorMap,
-    enumeratorType: GeneratorKey,
-  ): number {
-    const raw = generator[enumeratorType] as
-      | GeneratorValue
-      | GeneratorValue[]
-      | undefined;
+  getModGenAmount(generator: GeneratorMap, enumeratorType: GeneratorKey): number {
+    const raw = generator[enumeratorType] as GeneratorValue | GeneratorValue[] | undefined;
 
     // Try to resolve the amount from the generator value
     const amount = resolveGeneratorAmount(raw);
@@ -638,7 +611,7 @@ export default class Synthesizer {
     this.masterVolume = volume;
     this.gainMaster.gain.value = Math.min(
       1,
-      Math.max(0, this.masterVolume / Synthesizer.MASTER_VOLUME_DIVISOR),
+      Math.max(0, this.masterVolume / Synthesizer.MASTER_VOLUME_DIVISOR)
     );
   }
 
@@ -650,7 +623,7 @@ export default class Synthesizer {
 
   /** Disconnect root AudioContext */
   public disconnect() {
-    this.reverb.forEach((r) => {
+    this.reverb.forEach(r => {
       r.disconnect();
     });
     this.bufSrc.disconnect(this.gainMaster);
@@ -674,10 +647,9 @@ export default class Synthesizer {
       'pitchBend',
       'pitchBendSensitivity',
       'reverbDepth',
-      'keys',
+      'keys'
     ];
-    const eventStart: string =
-      'ontouchstart' in window ? 'touchstart' : 'mousedown';
+    const eventStart: string = 'ontouchstart' in window ? 'touchstart' : 'mousedown';
     const eventEnd: string = 'ontouchend' in window ? 'touchend' : 'mouseup';
 
     for (let channel = 0; channel < Synthesizer.MIDI_CHANNELS; channel++) {
@@ -698,9 +670,7 @@ export default class Synthesizer {
           case 'mute': {
             const checkboxElement: HTMLDivElement = doc.createElement('div');
             checkboxElement.className = 'form-check form-check-inline';
-            const checkbox: HTMLInputElement = doc.createElement(
-              'input',
-            ) as HTMLInputElement;
+            const checkbox: HTMLInputElement = doc.createElement('input') as HTMLInputElement;
             checkbox.ariaLabel = `Ch.${channel + 1} Mute`;
             checkbox.setAttribute('type', 'checkbox');
             checkbox.className = 'form-check-input';
@@ -713,8 +683,8 @@ export default class Synthesizer {
                 this.mute(channel, target.checked);
               },
               {
-                capture: false,
-              },
+                capture: false
+              }
             );
             checkboxElement.appendChild(checkbox);
             const labelElem: HTMLLabelElement = doc.createElement('label');
@@ -733,22 +703,19 @@ export default class Synthesizer {
             bankSelect.className = 'form-select form-select-sm bank-select';
             bankSelect.addEventListener(
               'change',
-              ((synth, ch) => (event) => {
+              ((synth, ch) => event => {
                 const program = channelElem.querySelector(
-                  '.program select',
+                  '.program select'
                 ) as HTMLSelectElement | null;
                 if (!program) {
                   return;
                 }
-                synth.bankChange(
-                  ch,
-                  Number((event.target as HTMLSelectElement).value),
-                );
+                synth.bankChange(ch, Number((event.target as HTMLSelectElement).value));
                 synth.programChange(ch, Number.parseInt(program.value, 10));
               })(this, channel),
               {
-                capture: false,
-              },
+                capture: false
+              }
             );
             itemElem.appendChild(bankSelect);
             break;
@@ -765,8 +732,8 @@ export default class Synthesizer {
                 synth.programChange(ch, Number.parseInt(target.value, 10));
               })(this, channel),
               {
-                capture: false,
-              },
+                capture: false
+              }
             );
             itemElem.appendChild(select);
             break;
@@ -789,9 +756,7 @@ export default class Synthesizer {
           }
           case 'pitchBendSensitivity': {
             const pitchSensElem: HTMLElement = document.createElement('var');
-            pitchSensElem.ariaLabel = `Ch.${
-              channel + 1
-            } Pitch Bend Sensitivity`;
+            pitchSensElem.ariaLabel = `Ch.${channel + 1} Pitch Bend Sensitivity`;
             pitchSensElem.innerText = '2';
             itemElem.appendChild(pitchSensElem);
             break;
@@ -840,51 +805,41 @@ export default class Synthesizer {
               const keyElem: HTMLDivElement = doc.createElement('div');
               const n: number = key % 12;
               // 白鍵と黒鍵の色分け
-              keyElem.className =
-                'key ' +
-                ([
-                  1,
-                  3,
-                  6,
-                  8,
-                  10,
-                ].includes(n)
-                  ? 'semitone'
-                  : 'tone');
+              keyElem.className = 'key ' + ([1, 3, 6, 8, 10].includes(n) ? 'semitone' : 'tone');
               itemElem.appendChild(keyElem);
 
               // イベント割当
               keyElem.addEventListener(
                 eventStart,
-                ((synth, ch, k) => (event) => {
+                ((synth, ch, k) => event => {
                   event.preventDefault();
                   synth.drag = true;
                   synth.noteOn(ch, k, 127);
-                })(this, channel, key),
+                })(this, channel, key)
               );
               keyElem.addEventListener(
                 'mouseover',
-                ((synth, ch, k) => (event) => {
+                ((synth, ch, k) => event => {
                   event.preventDefault();
                   if (synth.drag) {
                     synth.noteOn(ch, k, 127);
                   }
-                })(this, channel, key),
+                })(this, channel, key)
               );
               keyElem.addEventListener(
                 'mouseout',
-                ((synth, ch, k) => (event) => {
+                ((synth, ch, k) => event => {
                   event.preventDefault();
                   synth.noteOff(ch, k);
-                })(this, channel, key),
+                })(this, channel, key)
               );
               keyElem.addEventListener(
                 eventEnd,
-                ((synth, ch, k) => (event) => {
+                ((synth, ch, k) => event => {
                   event.preventDefault();
                   synth.drag = false;
                   synth.noteOff(ch, k);
-                })(this, channel, key),
+                })(this, channel, key)
               );
             }
             break;
@@ -917,28 +872,22 @@ export default class Synthesizer {
     wrapper.appendChild(instElem);
 
     // ヘッダー行のリサイズ
-    const ro = new ResizeObserver((_entries) => {
-      this.items.forEach((item) => {
-        const headerItem: HTMLElement | null = wrapper.querySelector(
-          `.header .${item}`,
-        );
-        const channelItem: HTMLElement | null = wrapper.querySelector(
-          `.channel .${item}`,
-        );
+    const ro = new ResizeObserver(_entries => {
+      this.items.forEach(item => {
+        const headerItem: HTMLElement | null = wrapper.querySelector(`.header .${item}`);
+        const channelItem: HTMLElement | null = wrapper.querySelector(`.channel .${item}`);
         if (!headerItem || !channelItem) {
           return;
         }
 
         headerItem.style.width = `${channelItem.offsetWidth}px`;
       });
-      const keysItem: HTMLElement | null =
-        wrapper.querySelector('.header .keys');
+      const keysItem: HTMLElement | null = wrapper.querySelector('.header .keys');
       if (!keysItem) {
         return;
       }
 
-      keysItem.style.display =
-        document.documentElement.clientWidth <= 680 ? 'none' : 'flex';
+      keysItem.style.display = document.documentElement.clientWidth <= 680 ? 'none' : 'flex';
     });
     ro.observe(wrapper);
 
@@ -948,11 +897,7 @@ export default class Synthesizer {
   /**
    * シンセサイザーのDOMの更新
    */
-  private updateSynthElement(
-    channel: number,
-    key: number,
-    velocity: number = 100,
-  ) {
+  private updateSynthElement(channel: number, key: number, velocity: number = 100) {
     if (!this.element) {
       return;
     }
@@ -960,9 +905,9 @@ export default class Synthesizer {
       this.element.querySelectorAll('.instrument > .channel');
 
     if (channelElems[channel].dataset.isIntersecting) {
-      const keyElem: HTMLDivElement | null = channelElems[
-        channel
-      ].querySelector(`.key:nth-child(${key + 1})`);
+      const keyElem: HTMLDivElement | null = channelElems[channel].querySelector(
+        `.key:nth-child(${key + 1})`
+      );
       if (!keyElem) {
         return;
       }
@@ -988,8 +933,7 @@ export default class Synthesizer {
       return undefined;
     }
     return this.element.querySelectorAll('.instrument > .channel')[channel] as
-      | HTMLDivElement
-      | undefined;
+      HTMLDivElement | undefined;
   }
 
   /**
@@ -997,10 +941,7 @@ export default class Synthesizer {
    * @param channel Channel number
    * @param  selector CSS selector
    */
-  private getChannelChildElement(
-    channel: number,
-    selector: string,
-  ): HTMLElement | undefined {
+  private getChannelChildElement(channel: number, selector: string): HTMLElement | undefined {
     const channelElem = this.getChannelElement(channel);
     return channelElem?.querySelector(selector) ?? undefined;
   }
@@ -1027,10 +968,10 @@ export default class Synthesizer {
       const option = document.createElement('option');
       option.value = bankNo;
       option.textContent = `000${Number.parseInt(bankNo, 10)}`.slice(-3);
+      bankElement.appendChild(option);
       if (Number.parseInt(bankNo, 10) === this.channelBank[channel]) {
         option.selected = true;
       }
-      bankElement.appendChild(option);
     }
   }
 
@@ -1046,10 +987,8 @@ export default class Synthesizer {
     }
 
     const bankIndex: number = this.channelBank[channel];
-    const bankElement: HTMLSelectElement | null =
-      dom.querySelector('.bank > select');
-    const programElement: HTMLSelectElement | null =
-      dom.querySelector('.program > select');
+    const bankElement: HTMLSelectElement | null = dom.querySelector('.bank > select');
+    const programElement: HTMLSelectElement | null = dom.querySelector('.program > select');
     if (!bankElement || !programElement) {
       return;
     }
@@ -1064,17 +1003,14 @@ export default class Synthesizer {
         continue;
       }
       // TODO: 存在しないプログラムの場合、現状では空白になってしまう
-      const programNumberString: string =
-        `000${Number.parseInt(programNo, 10) + 1}`.slice(-3);
+      const programNumberString: string = `000${Number.parseInt(programNo, 10) + 1}`.slice(-3);
       const option: HTMLOptionElement = document.createElement('option');
       option.value = programNo;
-      option.textContent = `${programNumberString}:${
-        this.programSet[bankIndex][programNo]
-      }`;
+      option.textContent = `${programNumberString}:${this.programSet[bankIndex][programNo]}`;
+      programElement.appendChild(option);
       if (Number.parseInt(programNo, 10) === this.channelInstrument[channel]) {
         option.selected = true;
       }
-      programElement.appendChild(option);
     }
   }
 
@@ -1082,9 +1018,7 @@ export default class Synthesizer {
    * Get the appropriate instrument for the given channel and key
    * @param channel Channel number
    */
-  private getInstrumentForChannel(
-    channel: number,
-  ): InstrumentPreset | undefined {
+  private getInstrumentForChannel(channel: number): InstrumentPreset | undefined {
     const bankIndex: number = this.channelBank[channel];
 
     // Select bank: prefer current bank, fallback to bank 0
@@ -1100,9 +1034,7 @@ export default class Synthesizer {
     } else if (this.percussionPart[channel]) {
       // Percussion bank selected but instrument doesn't exist: use Standard Kit
       instrument = (this.bankSet[
-        this.mode === 'XG'
-          ? Synthesizer.PERCUSSION_BANK_XG
-          : Synthesizer.PERCUSSION_BANK_GS
+        this.mode === 'XG' ? Synthesizer.PERCUSSION_BANK_XG : Synthesizer.PERCUSSION_BANK_GS
       ] ?? [])[0];
     } else {
       // Normal instrument doesn't exist: use bank 0
@@ -1136,17 +1068,14 @@ export default class Synthesizer {
     channel: number,
     key: number,
     bankIndex: number,
-    instrument: InstrumentPreset,
+    instrument: InstrumentPreset
   ) {
     if (bankIndex < Synthesizer.PERCUSSION_BANK_XG) {
       return;
     }
 
     // Handle hi-hat exclusivity
-    if (
-      key === Synthesizer.MIDI_CLOSED_HI_HAT ||
-      key === Synthesizer.MIDI_PEDAL_HI_HAT
-    ) {
+    if (key === Synthesizer.MIDI_CLOSED_HI_HAT || key === Synthesizer.MIDI_PEDAL_HI_HAT) {
       this.noteOff(channel, Synthesizer.MIDI_OPEN_HI_HAT);
     }
 
@@ -1157,8 +1086,7 @@ export default class Synthesizer {
 
     // Apply percussion volume
     instrument.volume =
-      ((instrument.volume ?? 1) * this.percussionVolume[key]) /
-      Synthesizer.DEFAULT_EXPRESSION;
+      ((instrument.volume ?? 1) * this.percussionVolume[key]) / Synthesizer.DEFAULT_EXPRESSION;
   }
 
   /**
@@ -1186,7 +1114,7 @@ export default class Synthesizer {
         bankIndex,
         this.channelInstrument[channel],
         channel,
-        key,
+        key
       );
       return;
     }
@@ -1206,14 +1134,14 @@ export default class Synthesizer {
       pitchBendSensitivity: Math.round(
         Number.isFinite(this.channelPitchBendSensitivity[channel])
           ? this.channelPitchBendSensitivity[channel]
-          : Synthesizer.DEFAULT_PITCH_BEND_SENSITIVITY,
+          : Synthesizer.DEFAULT_PITCH_BEND_SENSITIVITY
       ),
       mute: this.channelMute[channel],
       releaseTime: this.channelRelease[channel],
       cutOffFrequency: this.channelCutOffFrequency[channel],
       harmonicContent: this.channelHarmonicContent[channel],
       reverb: this.reverb[channel],
-      modulation: this.modulation[channel],
+      modulation: this.modulation[channel]
     });
 
     // Handle percussion-specific logic
@@ -1240,7 +1168,7 @@ export default class Synthesizer {
         if (index >= 0) {
           notes.splice(index, 1);
         }
-      },
+      }
     );
     note.noteOn();
     this.currentNoteOn[channel].push(note);
@@ -1356,9 +1284,7 @@ export default class Synthesizer {
       // GS音源
       // ※チャンネル10のバンク・セレクト命令は無視する。
       this.channelBank[channel] =
-        channel === Synthesizer.DRUM_CHANNEL
-          ? Synthesizer.PERCUSSION_BANK_GS
-          : value;
+        channel === Synthesizer.DRUM_CHANNEL ? Synthesizer.PERCUSSION_BANK_GS : value;
       this.percussionPart[channel] = value === Synthesizer.PERCUSSION_BANK_GS;
     }
     this.updateBankSelect(channel);
@@ -1395,8 +1321,7 @@ export default class Synthesizer {
 
     this.bankChange(channel, this.channelBank[channel]);
     const select = this.getChannelChildElement(channel, '.program > select') as
-      | HTMLSelectElement
-      | undefined;
+      HTMLSelectElement | undefined;
     if (select) {
       select.value = instrument.toString();
     }
@@ -1426,17 +1351,14 @@ export default class Synthesizer {
       this.channelBank[channel] = bank;
     } else {
       // 存在しない場合0を選択
-      this.channelBank[channel] = this.percussionPart[channel]
-        ? percussionBank
-        : 0;
+      this.channelBank[channel] = this.percussionPart[channel] ? percussionBank : 0;
     }
     // }
 
-    const bankSelect =
-      /** @type {HTMLSelectElement | undefined} */ this.getChannelChildElement(
-        channel,
-        '.bank > select',
-      ) as HTMLSelectElement | undefined;
+    const bankSelect = /** @type {HTMLSelectElement | undefined} */ this.getChannelChildElement(
+      channel,
+      '.bank > select'
+    ) as HTMLSelectElement | undefined;
     if (bankSelect) {
       bankSelect.value = bank.toString();
     }
@@ -1474,10 +1396,7 @@ export default class Synthesizer {
       currentNoteOn[i].updateExpression(expression);
     }
 
-    const expressionVariable = this.getChannelChildElement(
-      channel,
-      '.expression var',
-    );
+    const expressionVariable = this.getChannelChildElement(channel, '.expression var');
     if (expressionVariable) {
       expressionVariable.innerText = expression.toString();
     }
@@ -1497,9 +1416,7 @@ export default class Synthesizer {
     if (dom) {
       dom.ariaValueNow = panpot.toString();
       /** @type {HTMLDivElement | null} */
-      const progressBar = dom.querySelector(
-        '.progress-bar',
-      ) as HTMLDivElement | null;
+      const progressBar = dom.querySelector('.progress-bar') as HTMLDivElement | null;
       if (!progressBar) {
         return;
       }
@@ -1542,7 +1459,7 @@ export default class Synthesizer {
       }
       dom.ariaValueNow = bend.toString();
       const progressBar: HTMLDivElement | null = dom.querySelector(
-        '.progress-bar',
+        '.progress-bar'
       ) as HTMLDivElement | null;
       if (!progressBar) {
         return;
@@ -1570,10 +1487,9 @@ export default class Synthesizer {
       : Synthesizer.DEFAULT_PITCH_BEND_SENSITIVITY;
 
     if (this.element) {
-      const pitchBendSensitivityVariable: HTMLElement | null | undefined =
-        this.getChannelDom(channel)?.querySelector(
-          '.pitchBendSensitivity > var',
-        );
+      const pitchBendSensitivityVariable: HTMLElement | null | undefined = this.getChannelDom(
+        channel
+      )?.querySelector('.pitchBendSensitivity > var');
       if (!pitchBendSensitivityVariable) {
         return;
       }
@@ -1670,9 +1586,7 @@ export default class Synthesizer {
    */
   public modulationDepth(channel: number, depth: number = 0) {
     if (this.element) {
-      const dom = this.getChannelDom(channel)?.querySelector(
-        '.pitchBend .progress-bar',
-      );
+      const dom = this.getChannelDom(channel)?.querySelector('.pitchBend .progress-bar');
       if (!dom) {
         return;
       }
@@ -1803,12 +1717,11 @@ export default class Synthesizer {
     if (!this.element) {
       return;
     }
-    const dom: HTMLElement | null =
-      this.element.querySelector('.header .keys code');
+    const dom: HTMLElement | null = this.element.querySelector('.header .keys code');
     if (!dom) {
       return;
     }
-    dom.innerText = message.map((e) => String.fromCodePoint(e)).join('');
+    dom.innerText = message.map(e => String.fromCodePoint(e)).join('');
 
     // 10秒後に削除
     this.timer = setTimeout(() => {

@@ -28,14 +28,9 @@ export class Riff {
    * @param input Input buffer.
    * @param Option parameters.
    */
-  constructor(
-    input: Uint8Array | ArrayBufferLike,
-    optParams: Partial<RiffOptions> = {},
-  ) {
+  constructor(input: Uint8Array | ArrayBufferLike, optParams: Partial<RiffOptions> = {}) {
     if (input === undefined || input === null) {
-      throw new TypeError(
-        'Riff constructor requires a Uint8Array or ArrayBufferLike input.',
-      );
+      throw new TypeError('Riff constructor requires a Uint8Array or ArrayBufferLike input.');
     }
 
     this.input = input instanceof Uint8Array ? input : new Uint8Array(input);
@@ -64,12 +59,7 @@ export class Riff {
    * @returns Chunk ID
    */
   private readChunkId(data: Uint8Array, offset: number): string {
-    return String.fromCodePoint(
-      data[offset],
-      data[offset + 1],
-      data[offset + 2],
-      data[offset + 3],
-    );
+    return String.fromCodePoint(data[offset], data[offset + 1], data[offset + 2], data[offset + 3]);
   }
 
   /**
@@ -110,7 +100,7 @@ export class Riff {
     this.chunkList.push({
       type,
       size,
-      offset: ip,
+      offset: ip
     });
 
     ip += size;

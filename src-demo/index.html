@@ -1,47 +1,23 @@
 <!doctype html>
-<html
-  data-bs-theme="auto"
-  lang="en"
->
+<html data-bs-theme="auto" lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta
-      content="*"
-      http-equiv="Access-Control-Allow-Origin"
-    />
-    <meta
-      content="GET"
-      http-equiv="Access-Control-Allow-Methods"
-    />
-    <meta
-      content="*"
-      http-equiv="Access-Control-Allow-Headers"
-    />
-    <meta
-      content="width=device-width, initial-scale=1"
-      name="viewport"
-    />
-    <meta
-      content="noindex"
-      name="robots"
-    />
-    <meta
-      content="light dark"
-      name="color-scheme"
-    />
+    <meta content="*" http-equiv="Access-Control-Allow-Origin" />
+    <meta content="GET" http-equiv="Access-Control-Allow-Methods" />
+    <meta content="*" http-equiv="Access-Control-Allow-Headers" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="noindex" name="robots" />
+    <meta content="light dark" name="color-scheme" />
     <title>Web Midi Link</title>
     <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-2Y2FW3QEG4"
-    ></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2Y2FW3QEG4"></script>
     <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(...arr) {
-      dataLayer.push(arr);
-    }
-    gtag('js', new Date());
-    gtag('config', 'G-2Y2FW3QEG4');
+      window.dataLayer = window.dataLayer || [];
+      function gtag(...arr) {
+        dataLayer.push(arr);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-2Y2FW3QEG4');
     </script>
   </head>
 
@@ -56,11 +32,7 @@
       <main>
         <div class="d-flex justify-content-between">
           <div id="drag">
-            <label
-              class="form-label"
-              for="file"
-              >Select own *.sf2 file</label
-            >
+            <label class="form-label" for="file">Select own *.sf2 file</label>
             <input
               accept="audio/x-soundfont"
               aria-describedby="fileHelp"
@@ -68,10 +40,7 @@
               id="file"
               type="file"
             />
-            <span
-              class="form-text"
-              id="fileHelp"
-            >
+            <span class="form-text" id="fileHelp">
               Drag and drop the *.sf2 file here to change the sound font.
             </span>
           </div>
@@ -84,12 +53,7 @@
                 role="switch"
                 type="checkbox"
               />
-              <label
-                class="form-check-label"
-                for="toggleDarkMode"
-              >
-                Dark Mode
-              </label>
+              <label class="form-check-label" for="toggleDarkMode"> Dark Mode </label>
               &nbsp;
               <a
                 class="text-muted"
@@ -124,13 +88,7 @@
       </main>
       <footer>
         <p class="text-end">
-          <a
-            href="https://logue.dev/"
-            rel="noopener"
-            target="_blank"
-          >
-            Logue
-          </a>
+          <a href="https://logue.dev/" rel="noopener" target="_blank"> Logue </a>
           /
           <small class="text-muted">
             Last Modified:

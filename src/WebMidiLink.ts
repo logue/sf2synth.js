@@ -39,7 +39,7 @@ export default class WebMidiLink {
     RPN_LSB: 0x64,
     RPN_MSB: 0x65,
     ALL_SOUND_OFF: 0x78,
-    RESET_ALL_CONTROL: 0x79,
+    RESET_ALL_CONTROL: 0x79
   };
 
   // System Exclusive Manufacturer ID
@@ -47,6 +47,8 @@ export default class WebMidiLink {
     GM_NON_REALTIME: 0x7e,
     REALTIME: 0x7f,
     PRIVATE: 0x7d,
+    ROLAND: 0x41,
+    YAMAHA: 0x43
   };
 
   // デフォルトSoundFont URL
@@ -64,7 +66,7 @@ export default class WebMidiLink {
   private rpnMode: boolean = true;
 
   private option: WebMidiLinkOptions = {
-    ...WebMidiLinkOptions,
+    ...WebMidiLinkOptions
   };
   private placeholder?: HTMLElement;
 
@@ -84,18 +86,10 @@ export default class WebMidiLink {
    */
   private initializeChannelData() {
     const emptyChannelArray = new Array(WebMidiLink.MIDI_CHANNELS).fill(0);
-    this.NrpnMsb = [
-      ...emptyChannelArray,
-    ];
-    this.NrpnLsb = [
-      ...emptyChannelArray,
-    ];
-    this.RpnMsb = [
-      ...emptyChannelArray,
-    ];
-    this.RpnLsb = [
-      ...emptyChannelArray,
-    ];
+    this.NrpnMsb = [...emptyChannelArray];
+    this.NrpnLsb = [...emptyChannelArray];
+    this.RpnMsb = [...emptyChannelArray];
+    this.RpnLsb = [...emptyChannelArray];
     this.synth = undefined;
     this.messageHandler = this.onMessage.bind(this);
     this.rpnMode = true;
@@ -107,7 +101,7 @@ export default class WebMidiLink {
   private initializeOptions(option: Partial<WebMidiLinkOptions>) {
     this.option = {
       ...this.option,
-      ...option,
+      ...option
     };
 
     if (globalThis.document) {
@@ -132,8 +126,7 @@ export default class WebMidiLink {
       this.window = win.opener || (win.parent === win ? win : win.parent);
     } else if (globalThis.self !== undefined) {
       // Worker自身のグローバルスコープ。selfは`Worker`ではなく`DedicatedWorkerGlobalScope`。
-      const workerSelf =
-        globalThis.self as unknown as DedicatedWorkerGlobalScope;
+      const workerSelf = globalThis.self as unknown as DedicatedWorkerGlobalScope;
       this.local = workerSelf;
       this.window = workerSelf;
     }
@@ -142,12 +135,8 @@ export default class WebMidiLink {
   /**
    * this.window が(実行時に安全な形で)Windowかどうかを判定する型ガード
    */
-  private isWindow(
-    target: Window | DedicatedWorkerGlobalScope | undefined,
-  ): target is Window {
-    return (
-      globalThis.Window !== undefined && target instanceof globalThis.Window
-    );
+  private isWindow(target: Window | DedicatedWorkerGlobalScope | undefined): target is Window {
+    return globalThis.Window !== undefined && target instanceof globalThis.Window;
   }
 
   /**
@@ -172,7 +161,7 @@ export default class WebMidiLink {
       this.option.cache,
       (buffer: ArrayBufferLike | Uint8Array) => {
         this.setupByBuffer(buffer);
-      },
+      }
     );
     await loader.fetch();
   }
@@ -190,10 +179,7 @@ export default class WebMidiLink {
   public setupByBuffer(buffer: ArrayBufferLike | Uint8Array): void {
     const ab =
       buffer instanceof Uint8Array
-        ? buffer.buffer.slice(
-            buffer.byteOffset,
-            buffer.byteOffset + buffer.byteLength,
-          )
+        ? buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength)
         : buffer;
     this.clearPlaceholder();
     // console.info('[WebMidiLink] setupByBuffer: byteLength=', ab.byteLength);
@@ -283,9 +269,7 @@ export default class WebMidiLink {
     const target = this.window;
     const local = this.local;
     if (!target || !local) {
-      throw new TypeError(
-        '[WebMidiLink] No valid target for WebMidiLink communication',
-      );
+      throw new TypeError('[WebMidiLink] No valid target for WebMidiLink communication');
     }
 
     // 一旦MIDI Link待受を解除
@@ -298,7 +282,7 @@ export default class WebMidiLink {
 
     // MIDI Link待ち受け開始 — 常に自分自身で待ち受ける
     local.addEventListener('message', this.messageHandler, {
-      capture: false,
+      capture: false
     });
 
     // ホスト側に準備完了を通知
@@ -316,8 +300,7 @@ export default class WebMidiLink {
     if (!(ev instanceof MessageEvent)) {
       return;
     }
-    const msg: string[] =
-      typeof ev.data.split === 'function' ? ev.data.split(',') : [];
+    const msg: string[] = typeof ev.data.split === 'function' ? ev.data.split(',') : [];
     if (msg.length === 0) {
       console.error('unknown message type');
       return;
@@ -341,7 +324,7 @@ export default class WebMidiLink {
    * MIDIメッセージの処理
    */
   private handleMidiMessage(msg: string[]) {
-    this.processMidiMessage(msg.map((hex) => Number.parseInt(hex, 16)));
+    this.processMidiMessage(msg.map(hex => Number.parseInt(hex, 16)));
   }
 
   /**
@@ -502,22 +485,17 @@ export default class WebMidiLink {
         synth.pitchBend(channel, message[1], message[2]);
         break;
       case WebMidiLink.MIDI_SYSTEM_EXCLUSIVE: {
-        // delete checksum
-        message.splice(1, 1);
+        // SMF由来の場合、F0の直後にデータ長が入っているため取り除く
+        message = this.removeSysExLength(message);
 
         // System Exclusive Message
-        // [1] F0
-        // [2] <Manufacturer SysEx ID Numbers ID> https://www.amei.or.jp/report/report6.html
-        // [3] <Device ID>
-        // [4] <Model ID>
-        // [5] <Sub ID>
-        // [6] <size of parameter key>
-        // [7] <size of parameter value>
-        // [8] <MSB>
-        // [9] <LSB>
-        // [10] <data>
-        // [11] <checksum> [IGNORE]
-        // [12] F7 EOX [IGNORE]
+        // [0] F0
+        // [1] <Manufacturer SysEx ID Numbers ID> https://www.amei.or.jp/report/report6.html
+        // [2] <Device ID>
+        // [3] <Model ID>
+        // [4...] <data>
+        // [-2] <checksum> (GSのみ) [IGNORE]
+        // [-1] F7 EOX [IGNORE]
         // console.log(this.dumpMessage(message));
 
         /**
@@ -525,17 +503,12 @@ export default class WebMidiLink {
          * @see {@link https://electronicmusic.fandom.com/wiki/List_of_MIDI_Manufacturer_IDs}
          */
         const manufacturerId: number = message[1];
-        /** Device ID (GM extended=0x10 / ポケミク=0x79 / Any=0x7F) */
-        const device: number = message[2];
         /** Model ID: (GM=0x09 / GS=0x42 / XG=0x4C) */
         const model: number = message[3];
 
-        if (
-          manufacturerId === WebMidiLink.MANUFACTURER.GM_NON_REALTIME ||
-          device === 0x09
-        ) {
-          // General MIDI
-          this.handleGMMessage(message, model);
+        if (manufacturerId === WebMidiLink.MANUFACTURER.GM_NON_REALTIME && model === 0x09) {
+          // General MIDI: F0 7E <Device ID> 09 <Sub ID> F7
+          this.handleGMMessage(message, message[4]);
         } else if (manufacturerId === WebMidiLink.MANUFACTURER.REALTIME) {
           // Realtime
           this.handleRealtimeMessage(message, model);
@@ -558,6 +531,18 @@ export default class WebMidiLink {
         synth.setPercussionPart(9, true);
         break;
     }
+  }
+
+  /**
+   * System Exclusiveのデータ長を取り除く
+   *
+   * WebMidiLinkやWeb MIDI APIでは`F0 <Manufacturer ID> ...`、SMFのイベントをそのまま送るシーケンサーでは
+   * `F0 <データ長> <Manufacturer ID> ...`となるため、前者の形に揃える。
+   */
+  private removeSysExLength(message: number[]): number[] {
+    const manufacturers: number[] = Object.values(WebMidiLink.MANUFACTURER);
+    const hasLength = message[1] === message.length - 2 || !manufacturers.includes(message[1]);
+    return hasLength ? message.toSpliced(1, 1) : message;
   }
 
   /**
@@ -590,10 +575,7 @@ export default class WebMidiLink {
       // RPN
       if (this.RpnMsb[channel] === 0 && this.RpnLsb[channel] === 0) {
         // Pitch Bend Sensitivity
-        synth.pitchBendSensitivity(
-          channel,
-          synth.getPitchBendSensitivity(channel) + value / 100,
-        );
+        synth.pitchBendSensitivity(channel, synth.getPitchBendSensitivity(channel) + value / 100);
       }
     }
     // NRPN で LSB が必要なものは今のところない
@@ -602,11 +584,11 @@ export default class WebMidiLink {
   /**
    * General MIDIメッセージの処理
    */
-  private handleGMMessage(message: number[], model: number) {
+  private handleGMMessage(message: number[], subId: number) {
     const synth = this.synth;
     if (!synth) return;
     // http://amei.or.jp/midistandardcommittee/Recommended_Practice/GM2_japanese.pdf
-    switch (model) {
+    switch (subId) {
       case 0x01:
         // GM System On
         synth.init('GM');
@@ -632,9 +614,9 @@ export default class WebMidiLink {
   private handleRealtimeMessage(message: number[], model: number) {
     const synth = this.synth;
     if (!synth) return;
-    if (model === 0x01) {
+    if (model === 0x04 && message[4] === 0x01) {
       // master volume: F0 7F 7F 04 01 [value] [value] F7
-      synth.setMasterVolume(message[4] + (message[5] << 7));
+      synth.setMasterVolume(message[5] + (message[6] << 7));
     } else {
       console.info(`\x1b[34mRealtime\x1b[0m: ${this.dumpMessage(message)}`);
     }
@@ -733,9 +715,7 @@ export default class WebMidiLink {
       synth.processMidiMessage(msg);
     } else {
       // GS音源のLCDの16x16のビットマップ画像
-      console.info(
-        `\x1b[31mGS Bitmap message\x1b[0m:${this.dumpMessage(message)}`,
-      );
+      console.info(`\x1b[31mGS Bitmap message\x1b[0m:${this.dumpMessage(message)}`);
     }
   }
 
@@ -786,9 +766,7 @@ export default class WebMidiLink {
         break;
       case 0x03:
         // Insertion Effect
-        console.info(
-          `\x1b[32mXG Insertion Effect\x1b[0m: ${this.dumpMessage(message)}`,
-        );
+        console.info(`\x1b[32mXG Insertion Effect\x1b[0m: ${this.dumpMessage(message)}`);
         break;
       case 0x04:
         // XG Master Volume
@@ -817,7 +795,7 @@ export default class WebMidiLink {
    * Dump System Exclusive Message
    */
   private dumpMessage(messages: number[]): string {
-    const ret = [];
+    const ret: string[] = [];
     let i = 0;
     for (const msg of messages) {
       let str: string;
@@ -856,9 +834,7 @@ export default class WebMidiLink {
     // Mode was given
     if (mode) {
       if (mode === 'auto') {
-        mode = win.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark'
-          : 'light';
+        mode = win.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
       // Update data-* attr on html
       win.document.documentElement.dataset.bsTheme = mode;

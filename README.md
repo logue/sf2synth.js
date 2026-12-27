@@ -28,6 +28,7 @@ yarn add @logue/sf2synth
 
 ```js
 import SoundFont from '@logue/sf2synth';
+import '@logue/sf2synth/dist/sf2synth.css';
 
 const option = {
   // Url to SoundFont file.
@@ -38,7 +39,7 @@ const option = {
   // Displays the MIDI keyboard GUI. Set it to false if you don't need. Since it does not process the drawing load, the operation becomes lighter.
   drawSynth: true,
   // ave the acquired SoundFont data in the browser using the Cache API. (Default is false)
-  cache: true,
+  cache: true
 };
 
 const wml = new SoundFont.WebMidiLink({});
@@ -52,15 +53,16 @@ Please refer to the [index.html](./index.html) source code for details.
 
 ### CDN
 
-Entry point is `SoundFont`.
+Entry point is `Sf2Synth.default`.
 
 ```html
 <link
-  href="https://cdn.jsdelivr.net/npm/@logue/sf2synth@latest/dist/style.min.css"
+  href="https://cdn.jsdelivr.net/npm/@logue/sf2synth@latest/dist/sf2synth.css"
   rel="stylesheet"
 />
-<script src="https://cdn.jsdelivr.net/npm/@logue/sf2synth@latest/dist/sf2synth.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@logue/sf2synth@latest/dist/index.umd.js"></script>
 <script>
+  const SoundFont = Sf2Synth.default;
   const wml = new SoundFont.WebMidiLink({});
   // ...
 </script>
@@ -116,7 +118,7 @@ const option = {
   targetOrigin: '*',
 
   // Default Color Mode (dark, light)
-  colorMode: 'auto',
+  colorMode: 'auto'
 };
 
 /** Initialize Web MIDI API */
@@ -172,7 +174,7 @@ equires a browser that supports the Web Audio API.
 
 ## Notice
 
-- The [api-extractor](https://api-extractor.com/) used in the rsbuild stack has not yet been updated to support TS6, so [dts-bundle-generator](https://github.com/timocov/dts-bundle-generator) is used to generate the `.d.ts file.
+- The library, demo, tests, and linting are built with [Rstack](https://rstack.rs/). See `rstack.config.ts`.
 
 ## License
 

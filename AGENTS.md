@@ -4,13 +4,14 @@ You are an expert in TypeScript, Rsbuild, Rslib, Rstest, and library development
 
 ## Setup & Overview
 
-- **Build tool**: Rslib (for build library), Rsbuild (for demo site)
-- **Linter**: Rslint and Biome (with `@logue/biome-plugins` custom rules)
+- **Toolchain**: [Rstack CLI](https://rstack.rs/) (`rs`), which runs Rslib (library), Rsbuild (demo site), Rslint, and Rstest
+- **Linter**: Rslint (`rs lint`)
+- **Formatter**: Prettier, run through `rs fmt`
 - **Testing**: Rstest
 - **Language**: TypeScript 7
 - **Package manager**: pnpm (do not use npm or yarn)
 
-**Last updated**: 2026-09-12
+**Last updated**: 2026-12-27
 **Verified with**: `package.json` in this repository
 
 ### Tool Versions
@@ -19,10 +20,8 @@ See `package.json` for authoritative dependency versions.
 
 This guide assumes:
 
-- TypeScript 7.0.2 or later
-- Rsbuild 2.2.5 or later
-- Rslib 1.00.2 or later
-- Rstest 0.11.12 or later
+- TypeScript 7.1.2 or later
+- Rstack 0.10.3 or later (provides Rsbuild, Rslib, Rslint, and Rstest; do not install them separately)
 
 **If you encounter version-related issues, check `package.json` directly—it is the source of truth.**
 
@@ -36,7 +35,7 @@ This guide assumes:
 Recommended extensions are listed in `.vscode/extensions.json`.
 Formatter and linter are configured in `.vscode/settings.json`:
 
-- Default formatter: **Biome**
+- Default formatter: **Rstack** (`rs fmt`)
 - Format on save: enabled
 - Auto-fix on save: Rslint
 
@@ -46,16 +45,17 @@ When you open the project in VS Code, you'll be prompted to install recommended 
 
 ### Project Structure
 
-This project uses two complementary build tools:
+All tools are configured in `rstack.config.ts` through `define.lib`, `define.app`,
+`define.test`, `define.lint`, and `define.fmt`. Two of them are build tools:
 
-- **Rslib** - Builds the library for distribution (ESM, CJS, etc.)
+- **Rslib** - Builds the library for distribution (ESM, UMD, and Module Federation)
   - Command: `pnpm run build`
   - Output: `dist/` (published to npm)
-  - Configuration: `rslib.config.ts`, `tsconfig.rslib.json`
-- **Rsbuild** - Builds the demo and documentation site
-  - Command: `pnpm run build:docs`
-  - Output: `docs/` (for manual testing and validation)
-  - Configuration: `rsbuild.config.ts`, `tsconfig.rsbuild.json`
+  - Configuration: `define.lib` in `rstack.config.ts`, `tsconfig.rslib.json`
+- **Rsbuild** - Builds the demo site from `src-demo/`
+  - Command: `pnpm run build:demo`
+  - Output: `demo/` (for manual testing and validation)
+  - Configuration: `define.app` in `rstack.config.ts`, `tsconfig.rsbuild.json`
   - Purpose: Interactive demo to verify library functionality during development
 
 #### TypeScript Configuration Strategy
@@ -73,24 +73,22 @@ making the build pipeline transparent and maintainable.
 ### Development Workflow
 
 - `pnpm run dev` - Watch mode for library
-- `pnpm run dev:docs` - Local dev server for site with hot reload
+- `pnpm run dev:demo` - Local dev server for demo site with hot reload
 
 ## Commands
 
 - `pnpm run dev` - Watch mode for library
-- `pnpm run dev:docs` - Dev server with hot reload
-- `pnpm run lint` - Lint and format all code (Biome + Rslint)
+- `pnpm run dev:demo` - Dev server with hot reload
+- `pnpm run lint` - Lint and format all code (Rslint + `rs fmt`)
 - `pnpm run analyze` - Analyze library build artifacts
-- `pnpm run analyze:docs` - Analyze docs site build artifacts.
+- `pnpm run analyze:demo` - Analyze demo site build artifacts.
 - `pnpm run test` - Run tests at once
 - `pnpm run test:watch` - Watch mode for tests
 - `pnpm run clean` - Remove build artifacts
 - `pnpm run clean:hard` - Remove build artifact and build caches
 - `pnpm run build` - Build the library for production
-- `pnpm run build:docs` - Build the docs site
+- `pnpm run build:demo` - Build the demo site
 - `pnpm run preview` - Preview the built demo site
-- `pnpm run inspect` - Inspect final rslib config
-- `pnpm run inspect:docs` - Inspect final rsbuild config
 
 ## Documentation
 
@@ -99,19 +97,15 @@ making the build pipeline transparent and maintainable.
 - Rsdoctor: <https://rsdoctor.rs/llms.txt>
 - Rslib: <https://rslib.rs/llms.txt>
 - Rslint: <https://rslint.rs/llms.txt>
+- Rstack: <https://rstack.rs/llms.txt>
 - Rstest: <https://rstest.rs/llms.txt>
 
 ## Code Style
 
-TypeScript conventions, lint rules, and their rationale are defined in
-[`@logue/biome-plugins`](../biome-plugins/AGENTS.md). Read that file for the full
-picture. The summary of what is **enforced at lint time** in this project:
-
-| Rule                     | Severity | What it checks                                    |
-| ------------------------ | -------- | ------------------------------------------------- |
-| `enforce-pure-src`       | error    | No Storybook/demo imports inside `src/`           |
-| `prefer-union-over-enum` | error    | `enum` is forbidden; use union types              |
-| `no-null-type`           | warn     | `\| null` in type annotations; use optional (`?`) |
+- Do not import Storybook or demo code inside `src/`.
+- Do not use `enum`; use union types.
+- Do not use `| null` in type annotations; use optional (`?`).
+- `rs fmt` formats the code: two spaces, 100 columns, single quotes, semicolons, no trailing commas.
 
 ### Directory Structure & File Organization
 
@@ -169,6 +163,7 @@ Naming convention:
 
 - Test files: `[SourceFile].spec.ts`
 - Co-location makes tests easy to find and maintain
+- `src/__tests__/setup.ts` has the Web Audio API mock and a SoundFont builder, and `page.ts` has helpers for the UI
 
 ### Test Code Style
 

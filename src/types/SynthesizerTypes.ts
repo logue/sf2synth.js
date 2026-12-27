@@ -14,10 +14,7 @@ export type GeneratorCodeRange = {
   lo: number;
   hi: number;
 };
-export type GeneratorValue =
-  | GeneratorAmount
-  | GeneratorRange
-  | GeneratorCodeRange;
+export type GeneratorValue = GeneratorAmount | GeneratorRange | GeneratorCodeRange;
 
 export type GeneratorEntry = {
   type: string;

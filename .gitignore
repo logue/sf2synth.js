@@ -28,6 +28,7 @@ logs
 *.log
 
 # Runtime data
+.rsdoctor/
 .rstack
 .rspack-profile-*
 *.pid
