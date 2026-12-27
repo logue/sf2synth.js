@@ -2,9 +2,9 @@ name: Build document page.
 
 on:
   push:
-    branches: ['develop']
+    branches: ['master']
   pull_request:
-    branches: ['develop']
+    branches: ['master']
 
 jobs:
   cache-and-install:
