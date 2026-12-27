@@ -9,7 +9,6 @@
       "@/*": ["./src/*"]
     },
     "resolveJsonModule": true,
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
-    "types": ["node"]
+    "tsBuildInfoFile": "./.rstack/.tmp/tsconfig.node.tsbuildinfo"
   }
 }

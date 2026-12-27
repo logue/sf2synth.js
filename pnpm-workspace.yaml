@@ -1,3 +1,10 @@
 # Do not enforce minimum release age for dependencies.
 # Version selection is delegated to package.json constraints.
 minimumReleaseAge: 0
+
+# Agent Skills
+permissions:
+  rstack:
+    skills: true
+  taze:
+    skills: true

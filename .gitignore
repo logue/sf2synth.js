@@ -1,19 +1,33 @@
-# Dependencies
+# AI Agent local directories (DO NOT COMMIT)
+.agent/
+.agents/
 .claude/
-.pnp
-.pnp.js
+.cursor/
+.windsurf/
+
+# Dependencies
+.pnpm/crates/
 node_modules/
 
 # Build / Cache
-.cache
-.data
-.mf
-.nitro
-.nuxt
-.output
+.cache/
+.cargo/config.toml
+.data/
+.mf/
+.nitro/
+.nuxt/
+.output/
+.rsdoctor/
+.rstack/*
+!.rstack/hooks/
+.rstack/hooks/_/
+.vitest/
+.wrangler/
 
 # Test Report
 coverage/
+e2e/
+playwright-report/
 reports/
 test-results/
 
@@ -22,40 +36,25 @@ dist/
 docs/
 demo/
 storybook-static/
-
-# Logs
-logs
-*.log
-
-# Runtime data
-.rsdoctor/
-.rstack
-.rspack-profile-*
-*.pid
-*.pid.lock
-*.seed
-pids
+src-docs/public/demo/
+target/
 
 # Environment
 .env
 .env.*
 !.env.example
+.dev.vars
+worker-configuration.d.ts
 
 # Lockfiles
 *.lock
+!Cargo.lock
 # pnpm-lock.yaml # as you need to commit this file for reproducible builds
 # pnpm-workspace.yaml # as you need to commit this file for reproducible builds
 
 # IDE
-.idea
-*.iml
-*.sublime-project
-*.sublime-workspace
-*.swo
-*.swp
-.vscode/*
+.vscode/
 !.vscode/extensions.json
-!.vscode/mcp.json
 !.vscode/settings.json
 
 # Local
@@ -63,4 +62,5 @@ pids
 .DS_Store
 *.local
 *.log*
+*.seed
 Thumbs.db

@@ -19,9 +19,9 @@
     "resolveJsonModule": true,
     "rootDir": "src",
     "stripInternal": true,
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.rslib.tsbuildinfo",
-    "types": ["rstack/types", "node"],
+    "tsBuildInfoFile": "./.rstack/tsconfig.rslib.tsbuildinfo",
     "useDefineForClassFields": true,
-    "lib": ["DOM", "ESNext"]
+    "lib": ["DOM", "ESNext"],
+    "types": ["rstack/types", "node"]
   }
 }

@@ -1,15 +1,14 @@
 {
   "extends": "./tsconfig.rslib.json",
   "include": ["env.d.ts", "src/**/*", "src-demo/**/*"],
-  "exclude": ["src/**/__tests__/*"],
+  "exclude": ["**/node_modules", "**/.*/", "src/**/__tests__/*"],
   "compilerOptions": {
-    "lib": ["DOM", "ESNext"],
+    "lib": ["DOM", "ES2023"],
     "outDir": "demo",
     "paths": {
       "@/*": ["./src/*"]
     },
     "rootDir": "./",
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.rsbuild.tsbuildinfo",
-    "types": ["rstack/types", "node"]
+    "tsBuildInfoFile": "./.rstack/tsconfig.rsbuild.tsbuildinfo"
   }
 }

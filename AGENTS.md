@@ -46,9 +46,9 @@ When you open the project in VS Code, you'll be prompted to install recommended 
 ### Project Structure
 
 All tools are configured in `rstack.config.ts` through `define.lib`, `define.app`,
-`define.test`, `define.lint`, and `define.fmt`. Two of them are build tools:
+`define.test`, `define.lint`, `define.fmt`, and `define.staged`. Two of them are build tools:
 
-- **Rslib** - Builds the library for distribution (ESM, UMD, and Module Federation)
+- **Rslib** - Builds the library for distribution (ESM and UMD)
   - Command: `pnpm run build`
   - Output: `dist/` (published to npm)
   - Configuration: `define.lib` in `rstack.config.ts`, `tsconfig.rslib.json`
@@ -92,7 +92,6 @@ making the build pipeline transparent and maintainable.
 
 ## Documentation
 
-- Mmodule Federation: <https://module-federation.io/llms.txt>
 - Rsbuild: <https://rsbuild.rs/llms.txt>
 - Rsdoctor: <https://rsdoctor.rs/llms.txt>
 - Rslib: <https://rslib.rs/llms.txt>

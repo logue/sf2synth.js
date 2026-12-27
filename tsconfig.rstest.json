@@ -1,9 +1,10 @@
 {
   "extends": "./tsconfig.rslib.json",
-  "include": ["src/**/__tests__/*", "env.d.ts"],
-  "exclude": ["**/.*/"],
+  "include": ["env.d.ts", "src/**/__tests__/*"],
+  "exclude": ["**/node_modules", "**/.*/"],
   "compilerOptions": {
     "noImplicitAny": false,
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.rstest.tsbuildinfo"
+    "tsBuildInfoFile": "./.rstack/tsconfig.rstest.tsbuildinfo",
+    "types": ["rstack/test/globals", "rstack/test/importMeta", "node"]
   }
 }

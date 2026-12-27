@@ -5,9 +5,6 @@ import { define } from 'rstack';
 
 import { readFileSync } from 'node:fs';
 
-import markdownPlugin from '@eslint/markdown';
-import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
-
 /**
  * The UMD name is used for the global variable name when the library
  * is included via a <script> tag.
@@ -98,38 +95,13 @@ const IGNORE_PATTERNS = [
 
 const APP_FILES = ['**/*.{ts,mts,tsx,js,mjs,jsx,json,jsonc,yml,yaml,mdx,vue,astro,svelte}'];
 const TEST_FILES = ['**/*.{test,spec}.{ts,mts,tsx,js,mjs,jsx}'];
-const DOC_FILES = ['**/*.{md,mdx}'];
 
 /**
  * Rslib (library) config
  * @see {@link https://rslib.rs/config/ | Rslib Config}
  */
 define.lib({
-  plugins: [
-    pluginTypeCheck(),
-    pluginSass(),
-    pluginModuleFederation({
-      dts: {
-        // The root tsconfig.json only has references and no path aliases.
-        tsConfigPath: './tsconfig.rslib.json'
-      },
-      exposes: {
-        '.': './src/index.ts'
-      },
-      name: umdName,
-      shared: {
-        react: {
-          singleton: true
-        },
-        'react-dom': {
-          singleton: true
-        },
-        vue: {
-          singleton: true
-        }
-      }
-    })
-  ],
+  plugins: [pluginTypeCheck(), pluginSass()],
   banner: {
     css: bannerText,
     dts: bannerText,
@@ -177,11 +149,6 @@ define.lib({
       },
       syntax: 'es2020',
       umdName
-    },
-    {
-      // Module Federation
-      format: 'mf',
-      splitChunks: false
     }
   ],
   source: {
@@ -381,12 +348,6 @@ define.lint(
         'import/no-relative-parent-imports': 'off',
         'rstest/expect-expect': ['warn', { assertFunctionNames: ['expect', 'expect*'] }]
       }
-    },
-
-    {
-      files: DOC_FILES,
-      plugins: ['markdown'],
-      ...markdownPlugin.configs.recommended
     }
   ]
 );
@@ -410,4 +371,13 @@ define.fmt({
   // see https://rstack.rs/guide/formatting
   ignorePatterns: IGNORE_PATTERNS,
   sortPackageJson: true
+});
+
+/**
+ * Commands for the staged files, run by the pre-commit hook
+ * @see {@link https://rstack.rs/guide/cli/hooks | Git Hooks}
+ */
+define.staged({
+  '*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}': ['rs lint --fix', 'rs fmt'],
+  '*.{json,jsonc,md,mdx,yml,yaml,css,scss,less,html}': 'rs fmt'
 });
