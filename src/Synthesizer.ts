@@ -131,7 +131,7 @@ export default class Synthesizer {
     this.bufSrc = this.ctx.createBufferSource();
     this.channelInstrument = new Array(Synthesizer.MIDI_CHANNELS).fill(0);
     this.channelBank = new Array(Synthesizer.MIDI_CHANNELS).fill(0);
-    this.channelBank[Synthesizer.DRUM_CHANNEL] = Synthesizer.PERCUSSION_BANK_XG;
+    this.channelBank[Synthesizer.DRUM_CHANNEL] = Synthesizer.PERCUSSION_BANK_GS;
     this.channelVolume = new Array(Synthesizer.MIDI_CHANNELS).fill(Synthesizer.DEFAULT_VOLUME);
     this.channelPanpot = new Array(Synthesizer.MIDI_CHANNELS).fill(
       Synthesizer.DEFAULT_CHANNEL_VALUE
@@ -1015,6 +1015,20 @@ export default class Synthesizer {
   }
 
   /**
+   * 現在のモードのパーカッションバンクを取得
+   *
+   * SoundFontの規格ではバンク128がドラムで、127を使うのはXGのみ。
+   * 音源に該当するバンクがない場合は、もう一方を使用する。
+   */
+  private getPercussionBank(): number {
+    const [bank, alternative] =
+      this.mode === 'XG'
+        ? [Synthesizer.PERCUSSION_BANK_XG, Synthesizer.PERCUSSION_BANK_GS]
+        : [Synthesizer.PERCUSSION_BANK_GS, Synthesizer.PERCUSSION_BANK_XG];
+    return !this.bankSet[bank] && this.bankSet[alternative] ? alternative : bank;
+  }
+
+  /**
    * Get the appropriate instrument for the given channel and key
    * @param channel Channel number
    */
@@ -1033,9 +1047,7 @@ export default class Synthesizer {
       instrument = bank[this.channelInstrument[channel]];
     } else if (this.percussionPart[channel]) {
       // Percussion bank selected but instrument doesn't exist: use Standard Kit
-      instrument = (this.bankSet[
-        this.mode === 'XG' ? Synthesizer.PERCUSSION_BANK_XG : Synthesizer.PERCUSSION_BANK_GS
-      ] ?? [])[0];
+      instrument = (this.bankSet[this.getPercussionBank()] ?? [])[0];
     } else {
       // Normal instrument doesn't exist: use bank 0
       instrument = (this.bankSet[0] ?? [])[this.channelInstrument[channel]];
@@ -1253,14 +1265,7 @@ export default class Synthesizer {
     this.percussionPart[channel] = value >= Synthesizer.SFX_BANK_XG;
 
     // 念の為バンクをリセット（モードに応じたパーカッションバンクを使用）
-    if (channel === Synthesizer.DRUM_CHANNEL) {
-      this.channelBank[channel] =
-        this.mode === 'XG' || this.mode === 'GM'
-          ? Synthesizer.PERCUSSION_BANK_XG
-          : Synthesizer.PERCUSSION_BANK_GS;
-    } else {
-      this.channelBank[channel] = 0;
-    }
+    this.channelBank[channel] = channel === Synthesizer.DRUM_CHANNEL ? this.getPercussionBank() : 0;
 
     if (this.mode === 'GM') {
       // GM音源モードのときはバンク・セレクトを無視
@@ -1284,7 +1289,7 @@ export default class Synthesizer {
       // GS音源
       // ※チャンネル10のバンク・セレクト命令は無視する。
       this.channelBank[channel] =
-        channel === Synthesizer.DRUM_CHANNEL ? Synthesizer.PERCUSSION_BANK_GS : value;
+        channel === Synthesizer.DRUM_CHANNEL ? this.getPercussionBank() : value;
       this.percussionPart[channel] = value === Synthesizer.PERCUSSION_BANK_GS;
     }
     this.updateBankSelect(channel);
@@ -1335,10 +1340,7 @@ export default class Synthesizer {
    */
   public bankChange(channel: number, bank: number) {
     /** パーカッションバンク */
-    const percussionBank =
-      this.mode === 'XG' || this.mode === 'GM'
-        ? Synthesizer.PERCUSSION_BANK_XG
-        : Synthesizer.PERCUSSION_BANK_GS;
+    const percussionBank = this.getPercussionBank();
     if (this.mode === 'GM') {
       // GMの場合バンクセレクトを無効化
       bank = 0;
@@ -1699,11 +1701,7 @@ export default class Synthesizer {
    * @param sw パーカッションチャネルか通常かのスイッチ
    */
   public setPercussionPart(channel: number, sw: boolean) {
-    // XG/GMは127、GS/GM2は128をパーカッションバンクとする
-    this.channelBank[channel] =
-      this.mode === 'XG' || this.mode === 'GM'
-        ? Synthesizer.PERCUSSION_BANK_XG
-        : Synthesizer.PERCUSSION_BANK_GS;
+    this.channelBank[channel] = this.getPercussionBank();
 
     this.percussionPart[channel] = sw;
     this.updateBankSelect(channel);

@@ -19,7 +19,7 @@ import {
   valueOf,
   setupPage
 } from './page';
-import { playedSources } from './setup';
+import { createSoundFont, playedSources, sampleLengthOf } from './setup';
 
 setupPage();
 
@@ -27,7 +27,7 @@ const expectGmState = () => {
   expect(synthesizer().dataset.mode).toBe('GM');
   expect(query('.header .keys div').innerText).toBe('GM Mode');
   for (const index of channels()) {
-    expect(bankOf(index).value).toBe(index === DRUM ? '127' : '0');
+    expect(bankOf(index).value).toBe(index === DRUM ? '128' : '0');
     expect(bankOf(index).disabled).toBe(true);
     expect(programOf(index).value).toBe('0');
     expect(valueOf(index, 'volume')).toBe('100');
@@ -66,11 +66,14 @@ describe('Initial state', () => {
     expectGmState();
   });
 
-  it('has the 128 GM instruments and a drum kit with the bundled SoundFont', async () => {
-    createLink().setupByBuffer(new Uint8Array(await readFile('public/Yamaha XG Sound Set.sf2')));
+  it.each([
+    ['A320U.sf2', 127, '001:Standard'],
+    ['Yamaha XG Sound Set.sf2', 128, '001:Standard_GS']
+  ])('has the GM instruments and a drum kit on Ch.10 with %s', async (file, count, drum) => {
+    createLink().setupByBuffer(new Uint8Array(await readFile(`public/${file}`)));
     expectGmState();
-    expect(programOf(0).options).toHaveLength(128);
-    expect(programOf(DRUM).options.length).toBeGreaterThan(0);
+    expect(programOf(0).options).toHaveLength(count);
+    expect(programOf(DRUM).selectedOptions[0].textContent).toBe(drum);
   });
 });
 
@@ -96,11 +99,30 @@ describe('Keyboard', () => {
     expect(key(index, note).classList.contains('note-on')).toBe(false);
   });
 
-  it('plays the drum kit on Ch.10', async () => {
-    createReadyLink();
+  const playDrum = async () => {
     key(DRUM, 36).dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     await flush();
-    expect(lastPlayedPreset()).toBe('XG Drum');
+    return lastPlayedPreset();
+  };
+
+  it('plays the drum kit of the mode on Ch.10', async () => {
+    createReadyLink();
+    expect(await playDrum()).toBe('GS Drum');
+    send('midi,f0,43,10,4c,00,00,7e,00,f7');
+    expect(await playDrum()).toBe('XG Drum');
+  });
+
+  it('uses bank 127 for the drums when the SoundFont has no bank 128', async () => {
+    createLink().setupByBuffer(
+      createSoundFont([
+        { bank: 0, name: 'Piano', program: 0 },
+        { bank: 127, name: 'Drum', program: 0 }
+      ])
+    );
+    expect(bankOf(DRUM).value).toBe('127');
+    // The second preset of this SoundFont
+    await playDrum();
+    expect(playedSources()[0].buffer?.length).toBe(sampleLengthOf(1));
   });
 
   it('plays the keys under the pointer only while dragging', async () => {

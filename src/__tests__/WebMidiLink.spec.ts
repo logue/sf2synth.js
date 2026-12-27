@@ -18,7 +18,7 @@ setupPage();
 
 describe('Reset messages', () => {
   const RESETS = [
-    ['GM System On', 'GM', '7e,7f,09,01,f7', '127'],
+    ['GM System On', 'GM', '7e,7f,09,01,f7', '128'],
     ['GM2 System On', 'GM2', '7e,7f,09,03,f7', '128'],
     ['GS Reset', 'GS', '41,10,42,12,40,00,7f,00,41,f7', '128'],
     ['XG System On', 'XG', '43,10,4c,00,00,7e,00,f7', '127']
