@@ -62,12 +62,15 @@
     },
     "./package.json": "./package.json",
     "./dist/sf2synth.css": "./dist/sf2synth.css",
+    "./dist/style.css": "./dist/sf2synth.css",
     "./dist/Yamaha XG Sound Set.sf2": "./dist/Yamaha XG Sound Set.sf2",
     "./dist/Yamaha XG Sound Set Ver.2.0.sf2": "./dist/Yamaha XG Sound Set Ver.2.0.sf2",
     "./dist/SoundFont Copyright.txt": "./dist/SoundFont Copyright.txt",
     "./dist/A320U.sf2": "./dist/A320U.sf2",
     "./dist/A320U-license.txt": "./dist/A320U-license.txt"
   },
+  "jsdelivr": "./dist/index.umd.js",
+  "unpkg": "./dist/index.umd.js",
   "files": [
     "dist",
     "README.md",

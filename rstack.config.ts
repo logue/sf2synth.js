@@ -200,6 +200,8 @@ define.app({
 define.test({
   testEnvironment: 'happy-dom',
   include: ['src/**/__tests__/**/*.spec.ts'],
+  // Drawing the keyboard is slow in happy-dom, and the CI runner has a single core.
+  testTimeout: 30_000,
   source: {
     tsconfigPath: './tsconfig.rstest.json'
   }
