@@ -11,9 +11,9 @@ export default class Loader {
   static readonly PROGRESS_MAX = 100;
 
   // CSS classes
-  static readonly CLASS_ALERT_WARNING = 'alert alert-warning';
-  static readonly CLASS_ALERT_INFO = 'alert alert-info';
-  static readonly CLASS_ALERT_DANGER = 'alert alert-danger';
+  static readonly CLASS_ALERT_WARNING = 'alert theme-warning synthesizer-loader';
+  static readonly CLASS_ALERT_INFO = 'alert theme-info synthesizer-loader';
+  static readonly CLASS_ALERT_DANGER = 'alert theme-danger synthesizer-loader';
   static readonly CLASS_PROGRESS = 'progress';
   static readonly CLASS_PROGRESS_BAR = 'progress-bar';
   static readonly CLASS_PROGRESS_BAR_ANIMATED =

@@ -2,6 +2,7 @@ import type { WebMidiLinkOptions } from '@/types/WebMidiLinkOptions';
 
 import SoundFont from '@/index';
 import '@/WebMidiLink.scss';
+import './index.scss';
 
 /**
  * Main entry point (index.html) for the SoundFont Synthesizer application.
@@ -14,7 +15,7 @@ import '@/WebMidiLink.scss';
 
 // Constants
 const CSS_CLASS = {
-  DRAG_ACTIVE: 'bg-info'
+  DRAG_ACTIVE: 'drag-active'
 } as const;
 
 const ELEMENT_IDS = {
@@ -155,6 +156,7 @@ document.addEventListener(
     wml.setup();
 
     // Setup color mode watcher
+    darkModeToggle.checked = document.documentElement.dataset.bsTheme === 'dark';
     setupColorModeWatcher(darkModeToggle);
 
     // File input change handler

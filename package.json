@@ -98,8 +98,7 @@
     "prepare": "rs hooks"
   },
   "dependencies": {
-    "@logue/reverb": "^1.7.0",
-    "bootstrap": "^5.3.9"
+    "@logue/reverb": "^1.7.0"
   },
   "devDependencies": {
     "@rsbuild/plugin-sass": "^2.1.1",
@@ -107,10 +106,11 @@
     "@rsdoctor/core": "^2.0.5",
     "@tsconfig/node-lts": "^26.0.1",
     "@types/node": "^26.6.12",
+    "bootstrap": "^6.0.0-alpha.2",
     "happy-dom": "^21.0.4",
     "npm-run-all2": "^9.1.0",
-    "rimraf": "^6.1.6",
-    "rstack": "^0.10.3",
+    "rimraf": "^6.1.7",
+    "rstack": "^0.11.0",
     "taze": "^21.4.0",
     "typescript": "^7.1.2"
   },

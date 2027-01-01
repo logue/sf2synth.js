@@ -12,7 +12,7 @@ import {
   setupPage
 } from './page';
 
-import type WebMidiLink from '@/WebMidiLink';
+import WebMidiLink from '@/WebMidiLink';
 
 setupPage();
 
@@ -75,4 +75,9 @@ describe('Reset messages', () => {
       expect(document.documentElement.dataset.bsTheme).toBe('dark');
     }
   );
+
+  it.each(['light', 'dark'] as const)('applies the %s color mode option on creation', colorMode => {
+    new WebMidiLink({ colorMode, placeholder: 'wml' });
+    expect(document.documentElement.dataset.bsTheme).toBe(colorMode);
+  });
 });

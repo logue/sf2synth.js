@@ -65,6 +65,20 @@ const createRspackPlugins = () =>
       ]
     : [];
 
+/**
+ * Browser targets for the CSS only.
+ *
+ * Bootstrap 6 uses `light-dark()` for the color modes. For browsers older than these, Lightning CSS
+ * replaces it with a polyfill that breaks `data-bs-theme`.
+ */
+const CSS_TARGETS = [
+  'chrome >= 123',
+  'edge >= 123',
+  'firefox >= 120',
+  'safari >= 17.5',
+  'ios_saf >= 17.5'
+];
+
 const IGNORE_PATTERNS = [
   // AI agents skill docs.
   '**/.agents/**',
@@ -156,6 +170,9 @@ define.lib({
     tsconfigPath: './tsconfig.rslib.json'
   },
   tools: {
+    lightningcssLoader: {
+      targets: CSS_TARGETS
+    },
     rspack: {
       plugins: createRspackPlugins()
     }
@@ -187,6 +204,9 @@ define.app({
     tsconfigPath: './tsconfig.rsbuild.json'
   },
   tools: {
+    lightningcssLoader: {
+      targets: CSS_TARGETS
+    },
     rspack: {
       plugins: createRspackPlugins()
     }

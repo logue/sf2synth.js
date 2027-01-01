@@ -77,8 +77,9 @@ export default class WebMidiLink {
 
   constructor(option: Partial<WebMidiLinkOptions> = {}) {
     this.initializeChannelData();
-    this.initializeOptions(option);
+    // setColorMode() in initializeOptions() needs the window
     this.initializeWindow();
+    this.initializeOptions(option);
   }
 
   /**
@@ -245,7 +246,7 @@ export default class WebMidiLink {
    */
   private showReadyMessage() {
     const readyElem = document.createElement('div');
-    readyElem.className = 'alert alert-success';
+    readyElem.className = 'alert theme-success';
     readyElem.role = 'alert';
     readyElem.innerText = 'Ready.';
     this.placeholder?.appendChild(readyElem);

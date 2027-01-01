@@ -1,26 +1,23 @@
-// Configuration
-@import 'bootstrap/scss/functions';
-@import 'bootstrap/scss/variables';
-@import 'bootstrap/scss/variables-dark';
-@import 'bootstrap/scss/maps';
-@import 'bootstrap/scss/mixins';
-@import 'bootstrap/scss/utilities';
+// Only the parts of Bootstrap in use are loaded, to keep the distributed CSS small.
+
+// Cascade layers and design tokens
+@use 'bootstrap/scss/root';
 
 // Layout & components
-@import 'bootstrap/scss/root';
-@import 'bootstrap/scss/reboot';
-
-@import 'bootstrap/scss/containers';
-@import 'bootstrap/scss/alert';
-@import 'bootstrap/scss/forms';
-@import 'bootstrap/scss/progress';
+@use 'bootstrap/scss/content/reboot';
+@use 'bootstrap/scss/layout/breakpoints' as *;
+@use 'bootstrap/scss/layout/containers';
+@use 'bootstrap/scss/alert';
+@use 'bootstrap/scss/forms/labels';
+@use 'bootstrap/scss/forms/form-text';
+@use 'bootstrap/scss/forms/form-control';
+@use 'bootstrap/scss/forms/check';
+@use 'bootstrap/scss/forms/switch';
+@use 'bootstrap/scss/forms/form-field';
+@use 'bootstrap/scss/progress';
 
 // Helpers
-@import 'bootstrap/scss/grid';
-@import 'bootstrap/scss/helpers';
-
-// Utilities
-@import 'bootstrap/scss/utilities/api';
+@use 'bootstrap/scss/helpers/theme-colors';
 
 :root {
   --channel-1-color: #ff1744;
@@ -41,6 +38,15 @@
   --channel-16-color: #ff3d00;
 }
 
+// Loading message. Alerts are laid out in a row by default.
+.synthesizer-loader {
+  flex-direction: column;
+
+  .progress {
+    width: 100%;
+  }
+}
+
 .synthesizer {
   margin: 0 auto;
   transition: 0.25s;
@@ -48,7 +54,7 @@
     padding: 0 auto;
 
     > :nth-child(2n) {
-      background-color: var(--bs-tertiary-bg);
+      background-color: var(--bg-1);
     }
 
     .channel,
@@ -125,24 +131,24 @@
       }
 
       &.hold {
-        color: var(--bs-red);
+        color: var(--red-500);
       }
       .panpot .progress .progress-bar {
-        background-color: var(--bs-teal);
+        background-color: var(--teal-500);
         &.left {
-          background-color: var(--bs-cyan);
+          background-color: var(--cyan-500);
         }
         &.right {
-          background-color: var(--bs-orange);
+          background-color: var(--orange-500);
         }
       }
       .pitchBend .progress .progress-bar {
-        background-color: var(--bs-purple);
+        background-color: var(--purple-500);
         &.low {
-          background-color: var(--bs-pink);
+          background-color: var(--pink-500);
         }
         &.high {
-          background-color: var(--bs-pink);
+          background-color: var(--pink-500);
         }
       }
 
@@ -152,7 +158,7 @@
         align-self: flex-end;
         display: block;
         height: 1.66rem;
-        border: 1px solid var(--bs-tertiary-color);
+        border: 1px solid var(--fg-3);
         @include media-breakpoint-down(md) {
           height: 1.75rem;
         }
@@ -168,20 +174,20 @@
 
           // divide by each C key
           &:nth-child(12n + 1).tone {
-            border-left: 1px solid var(--bs-secondary-color);
+            border-left: 1px solid var(--fg-2);
           }
           // white key
           &.tone {
             width: 10px;
             height: 100%;
-            border-left: 1px solid var(--bs-tertiary-color);
+            border-left: 1px solid var(--fg-3);
             box-sizing: border-box;
 
             &:first-child {
               border-left: 0 none;
             }
 
-            @include media-breakpoint-down(xxl) {
+            @include media-breakpoint-down(2xl) {
               width: 7px;
             }
             @include media-breakpoint-down(xl) {
@@ -203,11 +209,11 @@
             height: 50%;
             left: 4px;
             margin-left: -6px;
-            border: 1px solid var(--bs-tertiary-color);
+            border: 1px solid var(--fg-3);
             border-top: none;
-            background-color: var(--bs-emphasis-color);
+            background-color: var(--fg-body);
             z-index: 999;
-            @include media-breakpoint-down(xxl) {
+            @include media-breakpoint-down(2xl) {
               width: 5px;
               left: 3px;
               margin-left: -5px;

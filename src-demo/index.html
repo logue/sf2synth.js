@@ -30,7 +30,7 @@
         </h1>
       </header>
       <main>
-        <div class="d-flex justify-content-between">
+        <div class="toolbar">
           <div id="drag">
             <label class="form-label" for="file">Select own *.sf2 file</label>
             <input
@@ -45,18 +45,13 @@
             </span>
           </div>
           <div>
-            <div class="form-check form-switch">
-              <input
-                aria-checked="mixed"
-                class="form-check-input"
-                id="toggleDarkMode"
-                role="switch"
-                type="checkbox"
-              />
-              <label class="form-check-label" for="toggleDarkMode"> Dark Mode </label>
-              &nbsp;
+            <div class="color-mode">
+              <div class="switch">
+                <input aria-checked="mixed" id="toggleDarkMode" role="switch" type="checkbox" />
+              </div>
+              <label for="toggleDarkMode">Dark Mode</label>
               <a
-                class="text-muted"
+                class="muted"
                 href="https://github.com/logue/sf2synth.js"
                 rel="noopener"
                 target="_blank"
@@ -80,17 +75,13 @@
           </div>
         </div>
         <hr />
-        <div id="placeholder">
-          <output class="spinner-border">
-            <span class="visually-hidden">Loading...</span>
-          </output>
-        </div>
+        <div id="placeholder"></div>
       </main>
       <footer>
-        <p class="text-end">
+        <p>
           <a href="https://logue.dev/" rel="noopener" target="_blank"> Logue </a>
           /
-          <small class="text-muted">
+          <small class="muted">
             Last Modified:
             <time id="build"></time>
           </small>

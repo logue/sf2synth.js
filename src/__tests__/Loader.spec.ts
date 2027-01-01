@@ -9,7 +9,7 @@ setupPage();
 describe('Loading errors', () => {
   const expectErrorMessage = async () => {
     await rs.waitFor(() => {
-      expect(query('.alert-danger').innerText).toContain(Loader.MSG_ERROR);
+      expect(query('.alert.theme-danger').innerText).toContain(Loader.MSG_ERROR);
     });
     expect(console.error).toHaveBeenCalledWith('[Loader] Error occurred:', expect.any(Error));
     expect(placeholder.querySelector('.synthesizer')).toBeNull();
@@ -78,7 +78,7 @@ describe('Loading indicator', () => {
     link.setLoadCallback(loaded);
     const setup = link.setup();
 
-    expect(query('.alert-warning').innerText).toContain(Loader.MSG_LOADING);
+    expect(query('.alert.theme-warning').innerText).toContain(Loader.MSG_LOADING);
     expect(query('[role="progressbar"]').ariaValueNow).toBe('0');
 
     const half = Math.ceil(soundFont.length / 2);
@@ -87,7 +87,7 @@ describe('Loading indicator', () => {
       expect(query('[role="progressbar"]').ariaValueNow).toBe('50');
     });
     expect(query('.progress-bar').style.width).toBe('50%');
-    expect(query('.alert-warning').innerText).toContain(`${half} of ${soundFont.length}`);
+    expect(query('.alert.theme-warning').innerText).toContain(`${half} of ${soundFont.length}`);
     expect(loaded).not.toHaveBeenCalled();
 
     controller?.enqueue(soundFont.slice(half));

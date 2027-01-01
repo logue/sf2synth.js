@@ -1,0 +1,23 @@
+// Styles for the demo page only. The library styles are in src/WebMidiLink.scss.
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+}
+
+.color-mode {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.muted {
+  color: var(--fg-3);
+}
+
+.drag-active {
+  background-color: var(--info-bg);
+}
+
+footer {
+  text-align: end;
+}

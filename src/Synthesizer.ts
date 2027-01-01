@@ -669,11 +669,11 @@ export default class Synthesizer {
         switch (this.items[item]) {
           case 'mute': {
             const checkboxElement: HTMLDivElement = doc.createElement('div');
-            checkboxElement.className = 'form-check form-check-inline';
+            checkboxElement.className = 'form-field';
             const checkbox: HTMLInputElement = doc.createElement('input') as HTMLInputElement;
             checkbox.ariaLabel = `Ch.${channel + 1} Mute`;
             checkbox.setAttribute('type', 'checkbox');
-            checkbox.className = 'form-check-input';
+            checkbox.className = 'check check-sm';
             checkbox.id = `mute${channel}ch`;
             checkbox.value = channel.toString();
             checkbox.addEventListener(
@@ -689,7 +689,6 @@ export default class Synthesizer {
             checkboxElement.appendChild(checkbox);
             const labelElem: HTMLLabelElement = doc.createElement('label');
 
-            labelElem.className = 'form-check-label';
             labelElem.textContent = (channel + 1).toString();
             labelElem.setAttribute('for', `mute${channel}ch`);
             checkboxElement.appendChild(labelElem);
@@ -700,7 +699,7 @@ export default class Synthesizer {
             /**  Bank select */
             const bankSelect: HTMLSelectElement = doc.createElement('select');
             bankSelect.ariaLabel = `Ch.${channel + 1} Bank Select`;
-            bankSelect.className = 'form-select form-select-sm bank-select';
+            bankSelect.className = 'form-control form-control-sm bank-select';
             bankSelect.addEventListener(
               'change',
               ((synth, ch) => event => {
@@ -723,7 +722,7 @@ export default class Synthesizer {
           case 'program': {
             /** Program change */
             const select: HTMLSelectElement = doc.createElement('select');
-            select.className = 'form-select form-select-sm';
+            select.className = 'form-control form-control-sm';
             select.ariaLabel = `Ch.${channel + 1} Program Change`;
             select.addEventListener(
               'change',
