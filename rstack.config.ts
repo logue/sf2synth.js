@@ -141,6 +141,9 @@ define.lib({
         tsgo: true // Enable TypeScript 7 native compiler
       },
       output: {
+        // The UMD build writes `sf2synth.css`. Writing it here too would make the two builds
+        // overwrite each other.
+        emitCss: false,
         filename: {
           js: 'index.es.js'
         },
@@ -159,7 +162,10 @@ define.lib({
           js: 'index.umd.js'
         },
         minify: true,
-        sourceMap: false
+        sourceMap: {
+          js: false,
+          css: true
+        }
       },
       syntax: 'es2020',
       umdName
