@@ -1,16 +1,16 @@
 <!doctype html>
-<html data-bs-theme="auto" lang="en">
+<html lang="en" data-bs-theme="auto">
   <head>
     <meta charset="utf-8" />
     <meta content="*" http-equiv="Access-Control-Allow-Origin" />
     <meta content="GET" http-equiv="Access-Control-Allow-Methods" />
     <meta content="*" http-equiv="Access-Control-Allow-Headers" />
-    <meta content="width=device-width, initial-scale=1" name="viewport" />
-    <meta content="noindex" name="robots" />
-    <meta content="light dark" name="color-scheme" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
     <title>Web Midi Link</title>
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2Y2FW3QEG4"></script>
+    <script src="https://www.googletagmanager.com/gtag/js?id=G-2Y2FW3QEG4" async></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(...arr) {
@@ -19,7 +19,7 @@
       gtag('js', new Date());
       gtag('config', 'G-2Y2FW3QEG4');
     </script>
-  <script defer src="./static/js/index.d32bff17a3.js"></script><link href="./static/css/index.f4a104ea19.css" rel="stylesheet"></head>
+  <script defer src="./static/js/index.39b80fc029.js"></script><link href="./static/css/index.b2d528db5e.css" rel="stylesheet"></head>
 
   <body>
     <div class="container-fluid">
@@ -34,36 +34,36 @@
           <div id="drag">
             <label class="form-label" for="file">Select own *.sf2 file</label>
             <input
+              id="file"
+              class="form-control"
+              type="file"
               accept="audio/x-soundfont"
               aria-describedby="fileHelp"
-              class="form-control"
-              id="file"
-              type="file"
             />
-            <span class="form-text" id="fileHelp">
+            <span id="fileHelp" class="form-text">
               Drag and drop the *.sf2 file here to change the sound font.
             </span>
           </div>
           <div>
             <div class="color-mode">
               <div class="switch">
-                <input aria-checked="mixed" id="toggleDarkMode" role="switch" type="checkbox" />
+                <input id="toggleDarkMode" type="checkbox" role="switch" aria-checked="mixed" />
               </div>
               <label for="toggleDarkMode">Dark Mode</label>
               <a
                 class="muted"
+                title="Github"
                 href="https://github.com/logue/sf2synth.js"
                 rel="noopener"
                 target="_blank"
-                title="Github"
               >
                 <svg
+                  xmlns="http://www.w3.org/2000/svg"
                   class="bi bi-github"
                   fill="currentColor"
                   height="16"
                   viewBox="0 0 16 16"
                   width="16"
-                  xmlns="http://www.w3.org/2000/svg"
                 >
                   <title>GitHub</title>
                   <path
