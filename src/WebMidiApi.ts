@@ -33,7 +33,7 @@ export default class WebMidiApi extends WebMidiLink {
    */
   onReady(): void {
     // コールバック実行
-    super.callback();
+    this.callback();
     if (!this.midi) {
       throw new Error('[sf2synth] Web MIDI API is not supported in this environment.');
     }
