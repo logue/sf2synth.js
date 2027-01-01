@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.12.1](https://github.com/logue/sf2synth.js/releases/tag/v0.12.1)
+
+> 1 January 2027
+
+This version fixes how SoundFonts are played, so most of them sound different from 0.12.0.
+
+### Changed
+
+- Most instruments are quieter, because the attenuation in the SoundFont had almost no effect before. With the Yamaha XG Sound Set, the difference is typically 4 to 5 dB, and more than 10 dB for some notes. Raise the volume of your page or your player if necessary.
+- Control Change 10 (pan) with the value 0 is now hard left. It was a random position before. The part panpot SysEx messages of GS and XG still use 0 for random, as described below.
+- The pan in the SoundFont has its full width, and is added to the pan of the channel instead of replacing it.
+
+### Added
+
+- The part panpot SysEx messages of GS (`40 1x 1C`) and XG (`08 xx 0E`). The value 0 chooses a random position for each note.
+
+### Fixed
+
+- Many SoundFonts, such as GeneralUser GS, played at the wrong pitch or not at all ([#10](https://github.com/logue/sf2synth.js/issues/10)). The original pitch of the samples, the layers, the velocity ranges, and the settings of the presets are now used. The modulators of SoundFonts are still not supported.
+- The global zones of SoundFonts were ignored, and some notes never stopped ([#1](https://github.com/logue/sf2synth.js/issues/1)).
+- A change of the pan had no effect on the notes that were already sounding ([#4](https://github.com/logue/sf2synth.js/issues/4)).
+- A host page on another origin never received `link,ready` and the other messages ([#16](https://github.com/logue/sf2synth.js/issues/16)).
+- Any XG part setting, such as the volume, switched the channel to the drums.
+- The GS drum part messages were applied to the wrong channels.
+- `sf2synth.css` did not always match its source map.
+
 ## [0.12.0](https://github.com/logue/sf2synth.js/releases/tag/v0.12.0)
 
 > 1 January 2027
