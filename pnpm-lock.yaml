@@ -204,6 +204,9 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      annealer:
+        specifier: ^0.5.1
+        version: 0.5.1
       bootstrap:
         specifier: ^6.0.0-alpha.2
         version: 6.0.0-alpha.2(@floating-ui/dom@1.8.1)(vanilla-calendar-pro@3.4.3)
@@ -1180,6 +1183,10 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  annealer@0.5.1:
+    resolution: {integrity: sha512-QVNWAZvN6ruQ7eUCiG/juRRXPJ73EVdc+cCBW4U4DSma9ezntKmBEl3hasOK/0ftgQ7GNr8OyM9baiY+ZsdQPw==}
+    hasBin: true
+
   argsclopts@1.1.1:
     resolution: {integrity: sha512-6WxZv61e68WtkWfKkZSMJ85ErP5DKMr2O8J9cJ9AF/55fAJKq4PzPyVCmP26LGqtqyYhbLcZCAwlUiACYl0sZQ==}
     engines: {node: ^22.13.0 || >=24, npm: '>=10'}
@@ -1235,6 +1242,10 @@ packages:
 
   colorjs.io@0.7.1:
     resolution: {integrity: sha512-LY7OHnJZxHwT5UlzNa9bbhHHDbzB6yE5+3MIPwJEQKRvSCt/T4G7epsj+9j2BExUIIfXFIJGsIXUKdfrK9Q5tA==}
+
+  commander@15.1.0:
+    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
+    engines: {node: '>=22.12.0'}
 
   connect-next@5.0.0:
     resolution: {integrity: sha512-f8s8Vjzr46shiGeR6KIQxDy8i/PRw+cFpzDei9SHEv8C46WVpzfmKIIvYA6z9lkE7Qqiq+XcKlfdsU4MqcUl0w==}
@@ -1299,6 +1310,10 @@ packages:
 
   ieee754@1.2.1:
     resolution: {integrity: sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==}
+
+  ignore@7.0.19:
+    resolution: {integrity: sha512-dCpERGuqnM2t8mqY1DeOi3McgAs3IgQvh/VR26Zlh6MAxw8xjhTt3P07W4jSxHltgraoTQ7cGosQpGmvB6by3A==}
+    engines: {node: '>= 4'}
 
   immutable@5.2.1:
     resolution: {integrity: sha512-CgXNM1BhKqpMjFHTyqQSk09OWqzHNJ/U4BdeBgXoBdR2DdgBdOSv131cO1/YMgzopqnka3B/i949UaMLEKUxOA==}
@@ -2480,6 +2495,11 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
+  annealer@0.5.1:
+    dependencies:
+      commander: 15.1.0
+      ignore: 7.0.19
+
   argsclopts@1.1.1: {}
 
   assertion-error@2.0.1: {}
@@ -2524,6 +2544,8 @@ snapshots:
   cjs-module-lexer@2.3.0: {}
 
   colorjs.io@0.7.1: {}
+
+  commander@15.1.0: {}
 
   connect-next@5.0.0: {}
 
@@ -2577,6 +2599,8 @@ snapshots:
   hyperdyperid@1.2.0: {}
 
   ieee754@1.2.1: {}
+
+  ignore@7.0.19: {}
 
   immutable@5.2.1: {}
 

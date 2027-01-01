@@ -153,8 +153,8 @@
       .panpot,
       .pitchBend {
         align-self: center;
-        padding: 0.1rem;
         width: 6em;
+        padding: 0.1rem;
         @include media-breakpoint-down(xl) {
           width: 4rem;
         }
@@ -192,23 +192,23 @@
       }
 
       .keys {
-        overflow: hidden;
-        align-self: flex-end;
         display: block;
+        align-self: flex-end;
         height: 1.66rem;
+        overflow: hidden;
         border: 1px solid var(--fg-3);
         @include media-breakpoint-down(md) {
           height: 1.75rem;
         }
 
         .key {
-          cursor: pointer;
           position: relative;
           float: left;
-          border: none;
-          padding: 0;
           margin: 0;
+          padding: 0;
+          border: none;
           background-color: transparent;
+          cursor: pointer;
 
           // divide by each C key
           &:nth-child(12n + 1).tone {
@@ -216,10 +216,10 @@
           }
           // white key
           &.tone {
+            box-sizing: border-box;
             width: 10px;
             height: 100%;
             border-left: 1px solid var(--fg-3);
-            box-sizing: border-box;
 
             &:first-child {
               border-left: 0 none;
@@ -243,37 +243,37 @@
           }
           // Black key
           &.semitone {
+            left: 4px;
+            z-index: 999;
             width: 7px;
             height: 50%;
-            left: 4px;
             margin-left: -6px;
             border: 1px solid var(--fg-3);
             border-top: none;
             background-color: var(--fg-body);
-            z-index: 999;
             @include media-breakpoint-down(2xl) {
-              width: 5px;
               left: 3px;
+              width: 5px;
               margin-left: -5px;
             }
             @include media-breakpoint-down(xl) {
-              width: 4px;
               left: 2px;
+              width: 4px;
               margin-left: -4px;
             }
             @include media-breakpoint-down(lg) {
-              width: 3px;
               left: 2px;
+              width: 3px;
               margin-left: -3px;
             }
             @include media-breakpoint-down(md) {
-              width: 4px;
               left: 2px;
+              width: 4px;
               margin-left: -4px;
             }
             @include media-breakpoint-down(sm) {
-              width: 5px;
               left: 3px;
+              width: 5px;
               margin-left: -5px;
             }
           }
