@@ -23,6 +23,8 @@ const pitches = () =>
       Math.round(12 * Math.log2(playbackRate.setValueAtTime.mock.calls[0][0]) * 100) / 100
   );
 const notesOf = (link: ReturnType<typeof load>) => link['synth']?.['currentNoteOn'][0] ?? [];
+const pans = (link: ReturnType<typeof load>) =>
+  notesOf(link).map(note => note['panner'].positionX.value);
 
 describe('Root key', () => {
   it('is the original pitch of the sample when the zone does not override it', async () => {
@@ -173,5 +175,35 @@ describe('Release', () => {
     };
     expect(ramp.mock.calls.at(-1)?.[1]).toBeGreaterThanOrEqual(0);
     expect(notesOf(link)).toHaveLength(0);
+  });
+});
+
+describe('Panpot', () => {
+  it('moves the notes that are already sounding', async () => {
+    const link = load({});
+    await play(60);
+    expect(pans(link)).toEqual([0]);
+    send('midi,b0,0a,7f');
+    expect(pans(link)[0]).toBeCloseTo(1);
+    send('midi,b0,0a,00');
+    expect(pans(link)[0]).toBeCloseTo(-1);
+  });
+
+  it('does not move the notes of the other channels', async () => {
+    const link = load({});
+    await play(60);
+    send('midi,b1,0a,7f');
+    expect(pans(link)).toEqual([0]);
+  });
+
+  it('is added to the pan of the zone', async () => {
+    const link = load({ instrumentZones: [[[GENERATOR.PAN, -500]], [[GENERATOR.PAN, 500]]] });
+    await play(60);
+    expect(pans(link)[0]).toBeCloseTo(-1);
+    expect(pans(link)[1]).toBeCloseTo(1);
+
+    send('midi,b0,0a,7f');
+    expect(pans(link)[0]).toBeCloseTo(0);
+    expect(pans(link)[1]).toBeCloseTo(1);
   });
 });

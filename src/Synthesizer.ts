@@ -28,7 +28,6 @@ export default class Synthesizer {
   static readonly DEFAULT_CHANNEL_VALUE = 64;
   static readonly DEFAULT_EXPRESSION = 127;
   static readonly DEFAULT_VOLUME = 100;
-  static readonly DEFALUT_PANPOT = 64;
   static readonly DEFAULT_PITCH_BEND_SENSITIVITY = 2;
   static readonly MASTER_VOLUME_DEFAULT = 16384;
   static readonly MASTER_VOLUME_MAX = 16383;
@@ -49,7 +48,7 @@ export default class Synthesizer {
   static readonly ENVELOPE_SUSTAIN_DIVISOR = 1000;
   static readonly FILTER_Q_DIVISOR = 10;
   static readonly REVERB_SEND_DIVISOR = 10;
-  static readonly PAN_DIVISOR = 1200;
+  static readonly PAN_DIVISOR = 500;
   static readonly MODULATION_DIVISOR = 100;
 
   // MIDI Note numbers for percussion
@@ -1102,10 +1101,7 @@ export default class Synthesizer {
    * @returns Normalized panpot value (-1 to 1)
    */
   private calculatePanpot(channel: number): number {
-    const panpot =
-      this.channelPanpot[channel] === 0
-        ? Math.floor(Math.random() * Synthesizer.DEFALUT_PANPOT)
-        : this.channelPanpot[channel] - Synthesizer.DEFAULT_CHANNEL_VALUE;
+    const panpot = this.channelPanpot[channel] - Synthesizer.DEFAULT_CHANNEL_VALUE;
     return panpot / (panpot < 0 ? Synthesizer.DEFAULT_CHANNEL_VALUE : 63);
   }
 
@@ -1450,6 +1446,14 @@ export default class Synthesizer {
    */
   public panpotChange(channel: number, panpot: number = 64) {
     this.channelPanpot[channel] = panpot;
+
+    // 発音中の音にも反映
+    const normalized = this.calculatePanpot(channel);
+    const currentNoteOn: SynthesizerNote[] = this.currentNoteOn[channel];
+    for (const note of currentNoteOn) {
+      note.updatePanpot(normalized);
+    }
+
     const dom = this.getChannelChildElement(channel, '.panpot');
     if (dom) {
       dom.ariaValueNow = panpot.toString();

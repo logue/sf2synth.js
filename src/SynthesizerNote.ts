@@ -43,7 +43,7 @@ export default class SynthesizerNote {
   private readonly playbackRate: number;
   private readonly sampleRate: number;
   private readonly volume: number;
-  private readonly panpot: number;
+  private panpot: number;
   private readonly pitchBend: number;
   private readonly pitchBendSensitivity: number;
   private readonly modEnvToPitch: number;
@@ -109,7 +109,7 @@ export default class SynthesizerNote {
     this.playbackRate = basePlaybackRate ?? 1;
     this.sampleRate = sampleRate;
     this.volume = volume ?? 1;
-    this.panpot = panpot ?? SynthesizerNote.MIDI_CENTER_VALUE;
+    this.panpot = panpot ?? 0;
     this.pitchBend = pitchBend ?? 0;
     this.pitchBendSensitivity = pitchBendSensitivity ?? SynthesizerNote.MIDI_CENTER_VALUE;
     this.modEnvToPitch = modEnvToPitch ?? 0;
@@ -218,9 +218,6 @@ export default class SynthesizerNote {
     const loopStart = instrument.loopStart / this.sampleRate;
     const loopEnd = instrument.loopEnd / this.sampleRate;
     const startTime = instrument.start / this.sampleRate;
-    // TODO: ドラムパートのPanが変化した場合、その計算をしなければならない
-    // http://cpansearch.perl.org/src/PJB/MIDI-SoundFont-1.08/doc/sfspec21.html#8.4.6
-    const pan = instrument.pan === 0 ? this.panpot : instrument.pan;
 
     // Setup audio buffer
     this.audioBuffer = this.setupAudioBuffer();
@@ -237,7 +234,7 @@ export default class SynthesizerNote {
     this.expressionGainNode.gain.value = this.expression / SynthesizerNote.MIDI_MAX_VALUE;
 
     // Configure panner
-    this.setupPanner(pan);
+    this.setupPanner();
 
     // ---------------------------------------------------------------------------
     // Volume Envelope: Delay, Attack, Hold, Decay, Sustain
@@ -275,15 +272,26 @@ export default class SynthesizerNote {
 
   /**
    * Setup panner node for spatial positioning
-   * @param pan Pan position (-1 to 1)
    */
-  private setupPanner(pan: number = 0) {
+  private setupPanner() {
     const { panner } = this;
     panner.panningModel = 'equalpower';
     panner.distanceModel = 'inverse';
-    panner.positionX.setValueAtTime(Math.sin((pan * Math.PI) / 2), 0);
-    panner.positionY.setValueAtTime(0, 0);
-    panner.positionZ.setValueAtTime(Math.cos((pan * Math.PI) / 2), 0);
+    this.updatePanpot(this.panpot);
+  }
+
+  /**
+   * Update the pan of the channel. It is added to the pan of the SoundFont zone.
+   * @param panpot Pan position (-1 to 1)
+   */
+  public updatePanpot(panpot: number) {
+    this.panpot = panpot;
+    const { panner } = this;
+    const now = this.ensureFinite(this.ctx.currentTime, 0);
+    const pan = Math.min(1, Math.max(-1, this.instrument.pan + panpot));
+    panner.positionX.setValueAtTime(Math.sin((pan * Math.PI) / 2), now);
+    panner.positionY.setValueAtTime(0, now);
+    panner.positionZ.setValueAtTime(Math.cos((pan * Math.PI) / 2), now);
   }
 
   /**
