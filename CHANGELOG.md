@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.12.2](https://github.com/logue/sf2synth.js/releases/tag/v0.12.2)
+
+> 1 January 2027
+
+### Fixed
+
+- Without the `placeholder` option, loading a SoundFont removed everything on the page. The synthesizer is now added to the end of `body` in an element of its own.
+- With `drawSynth: false`, the placeholder element was removed 3 seconds after loading. Now only the "Ready." message is removed, so you can load another SoundFont with the same instance.
+- `WebMidiApi` never called the function given to `setLoadCallback()`.
+
 ## [0.12.1](https://github.com/logue/sf2synth.js/releases/tag/v0.12.1)
 
 > 1 January 2027
