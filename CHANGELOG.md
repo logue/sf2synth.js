@@ -1,13 +1,15 @@
 # Changelog
 
-## Unreleased
+## [0.12.0](https://github.com/logue/sf2synth.js/releases/tag/v0.12.0)
+
+> 1 January 2027
 
 ### Breaking changes
 
 - The user interface uses Bootstrap 6 (6.0.0-alpha.2) instead of Bootstrap 5. `sf2synth.css` requires one of these browsers or later: Chrome 123, Edge 123, Firefox 120, or Safari 17.5.
 - The generated elements have different class names. Update your own styles and scripts if they use the old ones:
 
-  | 0.11.0                                            | Now                                           |
+  | 0.11.0                                            | 0.12.0                                        |
   | ------------------------------------------------- | --------------------------------------------- |
   | `form-select`, `form-select-sm`                   | `form-control`, `form-control-sm`             |
   | `form-check`, `form-check-input`                  | `form-field`, `switch`                        |
@@ -21,7 +23,7 @@
 ### Changed
 
 - The sound switches have the colors of their channels.
-- `sf2synth.css` is less than half the size.
+- `sf2synth.css` is about half the size.
 - Bootstrap is no longer installed together with this package.
 
 ### Fixed

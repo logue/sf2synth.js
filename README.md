@@ -38,18 +38,18 @@ const option = {
   placeholder: 'placeholder',
   // Displays the MIDI keyboard GUI. Set it to false if you don't need. Since it does not process the drawing load, the operation becomes lighter.
   drawSynth: true,
-  // ave the acquired SoundFont data in the browser using the Cache API. (Default is false)
+  // Save the acquired SoundFont data in the browser using the Cache API. (Default is true)
   cache: true
 };
 
-const wml = new SoundFont.WebMidiLink({});
+const wml = new SoundFont.WebMidiLink(option);
 wml.setLoadCallback(() => {
   // When ready to load.
 });
 wml.setup(); // If you want to override the SoundFont URL, put that address in this function.
 ```
 
-Please refer to the [index.html](./index.html) source code for details.
+Please refer to the [index.html](./src-demo/index.html) and [index.ts](./src-demo/index.ts) source code for details.
 
 ### CDN
 
@@ -114,10 +114,10 @@ const option = {
   // Cache Soundfont
   cache: true,
 
-  // postMessage origin
-  targetOrigin: '*',
+  // postMessage options
+  messageOptions: { targetOrigin: '*' },
 
-  // Default Color Mode (dark, light)
+  // Color mode (auto, dark, light). `auto` follows the color scheme of the system.
   colorMode: 'auto'
 };
 
@@ -152,12 +152,12 @@ sf2synth.js corresponds to the sound source in MIDI. Call and use this wml.html 
 
 ## Compatibility
 
-equires a browser that supports the Web Audio API.
+Requires a browser that supports the Web Audio API and the CSS `light-dark()` function.
 
-- Google Chrome 25+
-- Google Chrome for Android 28+
-- FireFox 25+
-- Edge
+- Google Chrome 123+ (including Android)
+- Microsoft Edge 123+
+- Firefox 120+
+- Safari 17.5+ (including iOS)
 
 ## MIDI Compatibility
 
