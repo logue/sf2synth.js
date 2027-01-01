@@ -18,7 +18,9 @@
 // Helpers
 @use 'bootstrap/scss/helpers/theme-colors';
 
+// Material Design accent colors, based on the palette of Cubase
 :root {
+  // A400: highlighted keys
   --channel-1-color: #ff1744;
   --channel-2-color: #f50057;
   --channel-3-color: #d500f9;
@@ -35,6 +37,24 @@
   --channel-14-color: #ffc400;
   --channel-15-color: #ff9100;
   --channel-16-color: #ff3d00;
+
+  // A700: sound switches. Ch.6 is Blue 800 in both, as Blue A700 is too close to Ch.5.
+  --channel-1-switch-color: #d50000;
+  --channel-2-switch-color: #c51162;
+  --channel-3-switch-color: #aa00ff;
+  --channel-4-switch-color: #6200ea;
+  --channel-5-switch-color: #304ffe;
+  --channel-6-switch-color: #1565c0;
+  --channel-7-switch-color: #0091ea;
+  --channel-8-switch-color: #00b8d4;
+  --channel-9-switch-color: #00bfa5;
+  --channel-10-switch-color: #00c853;
+  --channel-11-switch-color: #64dd17;
+  --channel-12-switch-color: #aeea00;
+  --channel-13-switch-color: #ffd600;
+  --channel-14-switch-color: #ffab00;
+  --channel-15-switch-color: #ff6d00;
+  --channel-16-switch-color: #dd2c00;
 }
 
 // Loading message. Alerts are laid out in a row by default.
@@ -259,54 +279,18 @@
           }
         }
       }
-      // Note on highlight color.
-      &:nth-child(2) .key.note-on {
-        background-color: var(--channel-1-color);
+      // Colors of the highlighted keys and the sound switch. The first child is the header.
+      @for $i from 1 through 16 {
+        &:nth-child(#{$i + 1}) {
+          --channel-color: var(--channel-#{$i}-color);
+          --channel-switch-color: var(--channel-#{$i}-switch-color);
+        }
       }
-      &:nth-child(3) .key.note-on {
-        background-color: var(--channel-2-color);
+      .switch {
+        --switch-checked-bg: var(--channel-switch-color);
       }
-      &:nth-child(4) .key.note-on {
-        background-color: var(--channel-3-color);
-      }
-      &:nth-child(5) .key.note-on {
-        background-color: var(--channel-4-color);
-      }
-      &:nth-child(6) .key.note-on {
-        background-color: var(--channel-5-color);
-      }
-      &:nth-child(7) .key.note-on {
-        background-color: var(--channel-6-color);
-      }
-      &:nth-child(8) .key.note-on {
-        background-color: var(--channel-7-color);
-      }
-      &:nth-child(9) .key.note-on {
-        background-color: var(--channel-8-color);
-      }
-      &:nth-child(10) .key.note-on {
-        background-color: var(--channel-9-color);
-      }
-      &:nth-child(11) .key.note-on {
-        background-color: var(--channel-10-color);
-      }
-      &:nth-child(12) .key.note-on {
-        background-color: var(--channel-11-color);
-      }
-      &:nth-child(13) .key.note-on {
-        background-color: var(--channel-12-color);
-      }
-      &:nth-child(14) .key.note-on {
-        background-color: var(--channel-13-color);
-      }
-      &:nth-child(15) .key.note-on {
-        background-color: var(--channel-14-color);
-      }
-      &:nth-child(16) .key.note-on {
-        background-color: var(--channel-15-color);
-      }
-      &:nth-child(17) .key.note-on {
-        background-color: var(--channel-16-color);
+      .keys .key.note-on {
+        background-color: var(--channel-color);
       }
     }
   }
