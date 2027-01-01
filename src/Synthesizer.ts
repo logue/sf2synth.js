@@ -69,8 +69,8 @@ export default class Synthesizer {
     'Program',
     'Vol.',
     'Exp.',
-    'Panpot',
-    'Pitch Bend',
+    'Pan.',
+    'Pitch',
     '',
     'Rev.',
     ''
@@ -864,6 +864,8 @@ export default class Synthesizer {
       const itemElem: HTMLDivElement = doc.createElement('div');
       itemElem.className = this.items[item];
       itemElem.textContent = Synthesizer.HEADER_TITLE[item];
+      // 幅が狭いときは省略表示になるため
+      itemElem.title = Synthesizer.HEADER_TITLE[item];
       if (this.items[item] === 'keys') {
         // MIDI音源のLCDのテキスト領域エミュレーター
         itemElem.appendChild(document.createElement('code'));
@@ -884,7 +886,8 @@ export default class Synthesizer {
           return;
         }
 
-        headerItem.style.width = `${channelItem.offsetWidth}px`;
+        // offsetWidthは整数に丸められ、列がずれるため使わない
+        headerItem.style.width = `${channelItem.getBoundingClientRect().width}px`;
       });
       const keysItem: HTMLElement | null = wrapper.querySelector('.header .keys');
       if (!keysItem) {

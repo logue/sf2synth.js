@@ -56,12 +56,38 @@
       background-color: var(--bg-1);
     }
 
+    // The header must be laid out in the same way as the channels to keep the columns aligned.
     .channel,
     .header {
       display: flex;
       justify-content: space-between;
+      padding: 0.1rem;
+      @include media-breakpoint-down(md) {
+        flex-wrap: wrap;
+      }
+
+      .volume,
+      .expression,
+      .reverbDepth,
+      .pitchBendSensitivity {
+        margin-right: 0.25rem;
+        text-align: right;
+      }
+
+      .keys {
+        margin: 0.1rem;
+      }
     }
     .header {
+      // The widths are copied from the first channel by the script.
+      > * {
+        flex: none;
+      }
+      .panpot,
+      .pitchBend {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       font-size: 0.75rem;
       font-weight: bold;
       .keys {
@@ -75,7 +101,6 @@
 
     > .channel {
       align-items: center;
-      padding: 0.1rem;
 
       .mute {
         flex-shrink: 0;
@@ -102,9 +127,7 @@
       .reverbDepth,
       .pitchBendSensitivity {
         width: 2rem;
-        margin-right: 0.25rem;
         font-size: 0.75rem;
-        text-align: right;
       }
 
       .panpot,
@@ -124,10 +147,6 @@
         @include media-breakpoint-down(sm) {
           width: 2rem;
         }
-      }
-
-      @include media-breakpoint-down(md) {
-        flex-wrap: wrap;
       }
 
       &.hold {
@@ -154,7 +173,6 @@
 
       .keys {
         overflow: hidden;
-        margin: 0.1rem;
         align-self: flex-end;
         display: block;
         height: 1.66rem;
