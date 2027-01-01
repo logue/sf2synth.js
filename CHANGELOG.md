@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+### Breaking changes
+
+- The user interface uses Bootstrap 6 (6.0.0-alpha.2) instead of Bootstrap 5. `sf2synth.css` requires one of these browsers or later: Chrome 123, Edge 123, Firefox 120, or Safari 17.5.
+- The generated elements have different class names. Update your own styles and scripts if they use the old ones:
+
+  | 0.11.0                                            | Now                                           |
+  | ------------------------------------------------- | --------------------------------------------- |
+  | `form-select`, `form-select-sm`                   | `form-control`, `form-control-sm`             |
+  | `form-check`, `form-check-input`                  | `form-field`, `switch`                        |
+  | `alert-warning`, `alert-info`, and `alert-danger` | `theme-warning`, `theme-info`, `theme-danger` |
+  | `alert-success`                                   | `theme-success`                               |
+
+- The CSS variables of Bootstrap no longer have the `bs-` prefix. For example, `--bs-tertiary-bg` is not defined any more.
+- `sf2synth.css` contains only the parts of Bootstrap that the synthesizer uses. If your page uses its grid, utilities (such as `d-flex`), or other components, load Bootstrap separately.
+- The mute checkbox of each channel is now a switch with the opposite meaning: on plays the channel, and off mutes it. The `mute()` method works as before.
+
+### Changed
+
+- The sound switches have the colors of their channels.
+- `sf2synth.css` is less than half the size.
+- Bootstrap is no longer installed together with this package.
+
+### Fixed
+
+- The `colorMode` option was ignored on creation. With the default, `auto`, the page now follows the color scheme of the system.
+- The header was not aligned with the columns, especially on narrow screens.
+- Muted channels were shown as not muted after another SoundFont was loaded.
+
 ## [0.11.0](https://github.com/logue/sf2synth.js/releases/tag/v0.11.0)
 
 > 28 December 2026
