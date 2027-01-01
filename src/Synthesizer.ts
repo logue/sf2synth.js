@@ -5,18 +5,16 @@ import type {
   BankSet,
   GeneratorMap,
   InstrumentPreset,
-  ParsedInstrument,
-  ParsedZoneInfo,
-  SampleHeaderInfo,
   SynthInstrument
 } from '@/interfaces/SynthesizerInterface';
-import type { GeneratorValue, SynthesizerMode } from '@/types/SynthesizerTypes';
+import type { GeneratorRange, GeneratorValue, SynthesizerMode } from '@/types/SynthesizerTypes';
 
 import { CENTS_PER_OCTAVE, SEMITONE_RATIO } from '@/Constants';
 import Parser from '@/SoundFontParser';
 import SynthesizerNote from '@/SynthesizerNote';
 import { defaultGeneratorTable, type GeneratorKey } from '@/types/GeneratorTable';
 import { resolveGeneratorAmount } from '@/utility/resolveGeneratorAmount';
+import { resolveZones } from '@/utility/resolveZones';
 
 /**
  * Synthesizer Class
@@ -50,7 +48,6 @@ export default class Synthesizer {
   static readonly MIDDLE_C_NOTE = 60; // C4
   static readonly ENVELOPE_SUSTAIN_DIVISOR = 1000;
   static readonly FILTER_Q_DIVISOR = 10;
-  static readonly ATTENUATION_DIVISOR = 10;
   static readonly REVERB_SEND_DIVISOR = 10;
   static readonly PAN_DIVISOR = 1200;
   static readonly MODULATION_DIVISOR = 100;
@@ -386,7 +383,6 @@ export default class Synthesizer {
     const banks: BankSet = [];
     let bank: Bank;
     let bankNumber: number;
-    let instrument: ParsedInstrument;
     let presetNumber: number;
     let presetName: string;
 
@@ -397,12 +393,13 @@ export default class Synthesizer {
       bankNumber = preset.header.bank;
       presetName = preset.name.replace(/\0*$/, '');
 
-      if (typeof preset.instrument !== 'number') {
-        return;
-      }
-
-      instrument = instruments[preset.instrument];
-      if (instrument.name.replace(/\0*$/, '') === 'EOI') {
+      const presetZones = resolveZones(preset.info, 'instrument').flatMap(generator => {
+        const instrument = instruments[this.getModGenAmount(generator, 'instrument') & 0xffff];
+        return instrument && instrument.name.replace(/\0*$/, '') !== 'EOI'
+          ? [{ generator, instrument }]
+          : [];
+      });
+      if (presetZones.length === 0) {
         return;
       }
 
@@ -418,9 +415,11 @@ export default class Synthesizer {
         return;
       }
 
-      instrument.info.forEach((info: ParsedZoneInfo) => {
-        this.createNoteInfo(parser, info, presetEntry);
-      });
+      for (const { generator, instrument } of presetZones) {
+        for (const instrumentGenerator of resolveZones(instrument.info, 'sampleID')) {
+          this.createNoteInfo(parser, instrumentGenerator, generator, presetEntry);
+        }
+      }
 
       if (!programSet[bankNumber]) {
         programSet[bankNumber] = [];
@@ -433,143 +432,177 @@ export default class Synthesizer {
     return banks;
   }
 
-  public createNoteInfo(parser: Parser, info: ParsedZoneInfo, preset: InstrumentPreset) {
-    const generator: GeneratorMap | 'reverbEffectSend' = info.generator;
-
-    if (!generator.keyRange || !generator.sampleID) {
+  /**
+   * プリセットのゾーンとインストゥルメントのゾーンの組から、各キーの発音情報を作成
+   *
+   * @param parser パーサー
+   * @param generator インストゥルメントのゾーン（絶対値）
+   * @param presetGenerator プリセットのゾーン（インストゥルメントの値に加算する）
+   * @param preset 追加先
+   */
+  public createNoteInfo(
+    parser: Parser,
+    generator: GeneratorMap,
+    presetGenerator: GeneratorMap,
+    preset: InstrumentPreset
+  ) {
+    // 符号なし16bit
+    const sampleId: number = this.getModGenAmount(generator, 'sampleID') & 0xffff;
+    const sampleHeader = parser.sampleHeader[sampleId];
+    const sample = parser.sample[sampleId];
+    if (!sampleHeader || !sample?.length) {
+      // ROMのサンプルなど、波形データがファイルに含まれていない
       return;
     }
+
+    const amount = (key: GeneratorKey): number =>
+      this.getModGenAmount(generator, key) + (this.resolveAmount(presetGenerator, key) ?? 0);
+
+    const keyRange = this.intersectRange(generator.keyRange, presetGenerator.keyRange);
+    const velocityRange = this.intersectRange(generator.velRange, presetGenerator.velRange);
+    if (velocityRange.lo > velocityRange.hi) {
+      return;
+    }
+
+    const rootKey = this.getRootKey(generator, sampleHeader.originalPitch);
+    /** サンプルを引き伸ばした場合は、オフセットも合わせる */
+    const offsetMultiplier = sampleHeader.sampleMultiplier;
 
     // デフォルト値
     // https://www.utsbox.com/?p=2390
 
     /** 33: DelayVolEnv */
-    const volDelay: number = this.getModGenAmount(generator, 'delayVolEnv');
+    const volDelay: number = amount('delayVolEnv');
     /** 34: AttackVolEnv */
-    const volAttack: number = this.getModGenAmount(generator, 'attackVolEnv');
+    const volAttack: number = amount('attackVolEnv');
     /** 35: HoldVolEnv */
-    const volHold: number = this.getModGenAmount(generator, 'holdVolEnv');
+    const volHold: number = amount('holdVolEnv');
     /** 36: DecayVolEnv */
-    const volDecay: number = this.getModGenAmount(generator, 'decayVolEnv');
+    const volDecay: number = amount('decayVolEnv');
     /** 37: SustainVolEnv */
-    const volSustain: number = this.getModGenAmount(generator, 'sustainVolEnv');
+    const volSustain: number = amount('sustainVolEnv');
     /** 38: ReleaseVolEnv */
-    const volRelease: number = this.getModGenAmount(generator, 'releaseVolEnv');
+    const volRelease: number = amount('releaseVolEnv');
     /** 25: DelayModEnv */
-    const modDelay: number = this.getModGenAmount(generator, 'delayModEnv');
+    const modDelay: number = amount('delayModEnv');
     /** 26: AttackModEnv */
-    const modAttack: number = this.getModGenAmount(generator, 'attackModEnv');
+    const modAttack: number = amount('attackModEnv');
     /** 27: HoldModEnv */
-    const modHold: number = this.getModGenAmount(generator, 'holdModEnv');
+    const modHold: number = amount('holdModEnv');
     /** 28: DecayModEnv */
-    const modDecay: number = this.getModGenAmount(generator, 'decayModEnv');
+    const modDecay: number = amount('decayModEnv');
     /** 29: SustainModEnv */
-    const modSustain: number = this.getModGenAmount(generator, 'sustainModEnv');
+    const modSustain: number = amount('sustainModEnv');
     /** 30: ReleaseModEnv */
-    const modRelease: number = this.getModGenAmount(generator, 'releaseModEnv');
+    const modRelease: number = amount('releaseModEnv');
     /** 56: ScaleTuning */
-    const scale: number = this.getModGenAmount(generator, 'scaleTuning') / 100;
+    const scale: number = amount('scaleTuning') / 100;
 
-    const tune: number =
-      this.getModGenAmount(generator, 'coarseTune') +
-      this.getModGenAmount(generator, 'fineTune') / 100;
+    const tune: number = amount('coarseTune') + amount('fineTune') / 100;
 
     const sampleModes: number = this.getModGenAmount(generator, 'sampleModes');
 
-    for (let i = generator.keyRange.lo, il = generator.keyRange.hi; i <= il; ++i) {
-      if (preset[i]) {
-        continue;
-      }
-      const sampleId: number = this.getModGenAmount(generator, 'sampleID');
-      const sampleHeader: SampleHeaderInfo = parser.sampleHeader[sampleId];
-
-      preset[i] = {
-        sample: parser.sample[sampleId],
+    for (let i = keyRange.lo, il = keyRange.hi; i <= il; ++i) {
+      const zone: SynthInstrument = {
+        sample,
+        velocityRange,
         sampleRate: sampleHeader.sampleRate,
         sampleModes,
         basePlaybackRate:
           SEMITONE_RATIO **
-          ((i -
-            this.getModGenAmount(generator, 'overridingRootKey') +
+          ((i - rootKey) * scale +
             tune +
-            sampleHeader.pitchCorrection / Synthesizer.MODULATION_DIVISOR) *
-            scale),
-        modEnvToPitch:
-          this.getModGenAmount(generator, 'modEnvToPitch') / Synthesizer.MODULATION_DIVISOR,
+            sampleHeader.pitchCorrection / Synthesizer.MODULATION_DIVISOR),
+        modEnvToPitch: amount('modEnvToPitch') / Synthesizer.MODULATION_DIVISOR,
         scaleTuning: scale,
         start:
-          this.getModGenAmount(generator, 'startAddrsCoarseOffset') *
+          (this.getModGenAmount(generator, 'startAddrsCoarseOffset') *
             Synthesizer.COARSE_OFFSET_MULTIPLIER +
-          this.getModGenAmount(generator, 'startAddrsOffset'),
+            this.getModGenAmount(generator, 'startAddrsOffset')) *
+          offsetMultiplier,
         end:
-          this.getModGenAmount(generator, 'endAddrsCoarseOffset') *
+          (this.getModGenAmount(generator, 'endAddrsCoarseOffset') *
             Synthesizer.COARSE_OFFSET_MULTIPLIER +
-          this.getModGenAmount(generator, 'endAddrsOffset'),
+            this.getModGenAmount(generator, 'endAddrsOffset')) *
+          offsetMultiplier,
         loopStart:
           sampleHeader.startLoop +
-          this.getModGenAmount(generator, 'startloopAddrsCoarseOffset') *
+          (this.getModGenAmount(generator, 'startloopAddrsCoarseOffset') *
             Synthesizer.COARSE_OFFSET_MULTIPLIER +
-          this.getModGenAmount(generator, 'startloopAddrsOffset'),
+            this.getModGenAmount(generator, 'startloopAddrsOffset')) *
+            offsetMultiplier,
         loopEnd:
           sampleHeader.endLoop +
-          this.getModGenAmount(generator, 'endloopAddrsCoarseOffset') *
+          (this.getModGenAmount(generator, 'endloopAddrsCoarseOffset') *
             Synthesizer.COARSE_OFFSET_MULTIPLIER +
-          this.getModGenAmount(generator, 'endloopAddrsOffset'),
+            this.getModGenAmount(generator, 'endloopAddrsOffset')) *
+            offsetMultiplier,
         volDelay: 2 ** (volDelay / CENTS_PER_OCTAVE),
         volAttack: 2 ** (volAttack / CENTS_PER_OCTAVE),
         volHold:
           2 ** (volHold / CENTS_PER_OCTAVE) *
           2 **
-            (((Synthesizer.MIDDLE_C_NOTE - i) *
-              this.getModGenAmount(generator, 'keynumToVolEnvHold')) /
-              CENTS_PER_OCTAVE),
+            (((Synthesizer.MIDDLE_C_NOTE - i) * amount('keynumToVolEnvHold')) / CENTS_PER_OCTAVE),
         volDecay:
           2 ** (volDecay / CENTS_PER_OCTAVE) *
           2 **
-            (((Synthesizer.MIDDLE_C_NOTE - i) *
-              this.getModGenAmount(generator, 'keynumToVolEnvDecay')) /
-              CENTS_PER_OCTAVE),
-        volSustain: volSustain / Synthesizer.ENVELOPE_SUSTAIN_DIVISOR,
+            (((Synthesizer.MIDDLE_C_NOTE - i) * amount('keynumToVolEnvDecay')) / CENTS_PER_OCTAVE),
+        volSustain: this.clamp(volSustain / Synthesizer.ENVELOPE_SUSTAIN_DIVISOR, 0, 1),
         volRelease: 2 ** (volRelease / CENTS_PER_OCTAVE),
         modDelay: 2 ** (modDelay / CENTS_PER_OCTAVE),
         modAttack: 2 ** (modAttack / CENTS_PER_OCTAVE),
         modHold:
           2 ** (modHold / CENTS_PER_OCTAVE) *
           2 **
-            (((Synthesizer.MIDDLE_C_NOTE - i) *
-              this.getModGenAmount(generator, 'keynumToModEnvHold')) /
-              CENTS_PER_OCTAVE),
+            (((Synthesizer.MIDDLE_C_NOTE - i) * amount('keynumToModEnvHold')) / CENTS_PER_OCTAVE),
         modDecay:
           2 ** (modDecay / CENTS_PER_OCTAVE) *
           2 **
-            (((Synthesizer.MIDDLE_C_NOTE - i) *
-              this.getModGenAmount(generator, 'keynumToModEnvDecay')) /
-              CENTS_PER_OCTAVE),
-        modSustain: modSustain / Synthesizer.ENVELOPE_SUSTAIN_DIVISOR,
+            (((Synthesizer.MIDDLE_C_NOTE - i) * amount('keynumToModEnvDecay')) / CENTS_PER_OCTAVE),
+        modSustain: this.clamp(modSustain / Synthesizer.ENVELOPE_SUSTAIN_DIVISOR, 0, 1),
         modRelease: 2 ** (modRelease / CENTS_PER_OCTAVE),
         initialFilterFc:
-          Synthesizer.BASE_FREQUENCY_HZ *
-          2 ** (this.getModGenAmount(generator, 'initialFilterFc') / CENTS_PER_OCTAVE),
-        modEnvToFilterFc:
-          this.getModGenAmount(generator, 'modEnvToFilterFc') / Synthesizer.MODULATION_DIVISOR,
-        initialFilterQ:
-          this.getModGenAmount(generator, 'initialFilterQ') / Synthesizer.FILTER_Q_DIVISOR,
+          Synthesizer.BASE_FREQUENCY_HZ * 2 ** (amount('initialFilterFc') / CENTS_PER_OCTAVE),
+        modEnvToFilterFc: amount('modEnvToFilterFc') / Synthesizer.MODULATION_DIVISOR,
+        initialFilterQ: amount('initialFilterQ') / Synthesizer.FILTER_Q_DIVISOR,
         reverbEffectSend: 40 / Synthesizer.REVERB_SEND_DIVISOR,
-        initialAttenuation:
-          this.getModGenAmount(generator, 'initialAttenuation') / Synthesizer.ATTENUATION_DIVISOR,
-        freqVibLFO:
-          Synthesizer.BASE_FREQUENCY_HZ *
-          2 ** (this.getModGenAmount(generator, 'freqVibLFO') / CENTS_PER_OCTAVE),
-        pan: this.getModGenAmount(generator, 'pan') / Synthesizer.PAN_DIVISOR
+        initialAttenuation: Math.max(0, amount('initialAttenuation')),
+        freqVibLFO: Synthesizer.BASE_FREQUENCY_HZ * 2 ** (amount('freqVibLFO') / CENTS_PER_OCTAVE),
+        pan: this.clamp(amount('pan') / Synthesizer.PAN_DIVISOR, -1, 1)
       };
+      (preset[i] ??= []).push(zone);
     }
   }
 
-  getModGenAmount(generator: GeneratorMap, enumeratorType: GeneratorKey): number {
-    const raw = generator[enumeratorType] as GeneratorValue | GeneratorValue[] | undefined;
+  private clamp(value: number, min: number, max: number): number {
+    return Math.min(max, Math.max(min, value));
+  }
 
+  /** キーやベロシティの範囲の重なる部分を取得。指定がない場合は全範囲とする。 */
+  private intersectRange(a?: GeneratorRange, b?: GeneratorRange): { hi: number; lo: number } {
+    return {
+      hi: Math.min(a?.hi ?? 127, b?.hi ?? 127, 127),
+      lo: Math.max(a?.lo ?? 0, b?.lo ?? 0)
+    };
+  }
+
+  /** サンプルを元の音程で再生するキーを取得 */
+  private getRootKey(generator: GeneratorMap, originalPitch: number): number {
+    const overriding = this.resolveAmount(generator, 'overridingRootKey') ?? -1;
+    if (overriding >= 0 && overriding <= 127) {
+      return overriding;
+    }
+    // 255は音程のないサンプル、128~254は無効な値で、どちらも60として扱う
+    return originalPitch <= 127 ? originalPitch : Synthesizer.MIDDLE_C_NOTE;
+  }
+
+  private resolveAmount(generator: GeneratorMap, key: GeneratorKey): number | undefined {
+    return resolveGeneratorAmount(generator[key] as GeneratorValue | GeneratorValue[] | undefined);
+  }
+
+  getModGenAmount(generator: GeneratorMap, enumeratorType: GeneratorKey): number {
     // Try to resolve the amount from the generator value
-    const amount = resolveGeneratorAmount(raw);
+    const amount = this.resolveAmount(generator, enumeratorType);
     if (amount !== undefined) {
       return amount;
     }
@@ -1127,7 +1160,12 @@ export default class Synthesizer {
     const bankIndex = this.channelBank[channel];
     const instrument = this.getInstrumentForChannel(channel);
 
-    if (!instrument?.[key]) {
+    // ベロシティが範囲に入っているゾーンをすべて鳴らす
+    const zones = instrument?.[key]?.filter(
+      ({ velocityRange }) => velocity >= velocityRange.lo && velocity <= velocityRange.hi
+    );
+
+    if (!instrument || !zones?.length) {
       console.warn(
         'instrument not found: bank=%s instrument=%s channel=%s key=%s',
         bankIndex,
@@ -1138,11 +1176,10 @@ export default class Synthesizer {
       return;
     }
 
-    const instrumentKey: SynthInstrument = instrument[key];
     const panpot = this.calculatePanpot(channel);
 
     // Create note information
-    Object.assign(instrumentKey, {
+    const channelState = {
       channel,
       key,
       velocity,
@@ -1161,36 +1198,28 @@ export default class Synthesizer {
       harmonicContent: this.channelHarmonicContent[channel],
       reverb: this.reverb[channel],
       modulation: this.modulation[channel]
-    });
+    };
 
     // Handle percussion-specific logic
     this.handlePercussionExclusiveNotes(channel, key, bankIndex, instrument);
 
-    // Create and start note
-    const runtimeInstrument: SynthInstrument = instrumentKey;
-    /*
-    console.debug(
-      '[Synthesizer] noteOn: channel=%d key=%d velocity=%d bank=%d',
-      channel,
-      key,
-      velocity,
-      bankIndex
-    );
-    */
-    const note: SynthesizerNote = new SynthesizerNote(
-      this.ctx,
-      this.gainMaster,
-      runtimeInstrument,
-      () => {
-        const notes = this.currentNoteOn[channel];
-        const index = notes.indexOf(note);
-        if (index >= 0) {
-          notes.splice(index, 1);
+    // Create and start the notes
+    for (const zone of zones) {
+      const note: SynthesizerNote = new SynthesizerNote(
+        this.ctx,
+        this.gainMaster,
+        { ...zone, ...channelState },
+        () => {
+          const notes = this.currentNoteOn[channel];
+          const index = notes.indexOf(note);
+          if (index >= 0) {
+            notes.splice(index, 1);
+          }
         }
-      }
-    );
-    note.noteOn();
-    this.currentNoteOn[channel].push(note);
+      );
+      note.noteOn();
+      this.currentNoteOn[channel].push(note);
+    }
 
     this.updateSynthElement(channel, key, velocity);
   }

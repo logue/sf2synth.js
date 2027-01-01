@@ -141,14 +141,56 @@ const u32 = (...values: number[]): Uint8Array =>
 const chunk = (id: string, body: Uint8Array): Uint8Array =>
   concat(text(id), u32(body.length), body, new Uint8Array(body.length % 2));
 
+/** Generator numbers of the SoundFont specification. */
+export const GENERATOR = {
+  COARSE_TUNE: 51,
+  INITIAL_ATTENUATION: 48,
+  INITIAL_FILTER: 8,
+  INSTRUMENT: 41,
+  KEY_RANGE: 43,
+  MOD_ENV_TO_FILTER: 11,
+  OVERRIDING_ROOT_KEY: 58,
+  SAMPLE_ID: 53,
+  SAMPLE_MODES: 54,
+  SCALE_TUNING: 56,
+  START_LOOP_OFFSET: 2,
+  VELOCITY_RANGE: 44
+};
+
+/** Pairs of a generator number and its amount */
+type Zone = [generator: number, amount: number][];
+
+/** Amount of a key range or a velocity range */
+export const range = (low: number, high: number): number => low | (high << 8);
+
 export type TestPreset = {
   bank: number;
   name: string;
   program: number;
+  /** Global zone of the instrument */
+  instrumentGlobal?: Zone;
+  /** Zones of the instrument. They all play the sample of the preset. */
+  instrumentZones?: Zone[];
+  /** Original pitch in the sample header */
+  originalPitch?: number;
+  /** Global zone of the preset */
+  presetGlobal?: Zone;
+  /** Zones of the preset. They all play the instrument of the preset. */
+  presetZones?: Zone[];
+  sampleRate?: number;
 };
 
-/** Generator numbers of the SoundFont specification. */
-const GENERATOR = { INSTRUMENT: 41, OVERRIDING_ROOT_KEY: 58, SAMPLE_ID: 53, SAMPLE_MODES: 54 };
+/** Builds the bag and generator chunks, and the index of the first bag for each group of zones. */
+const buildZones = (groups: Zone[][]) => {
+  const zones = groups.flat();
+  const startOf = (lists: unknown[][], index: number) =>
+    lists.slice(0, index).reduce((sum, list) => sum + list.length, 0);
+  return {
+    bag: concat(...[...zones, []].map((_zone, index) => u16(startOf(zones, index), 0))),
+    firstBags: [...groups, []].map((_group, index) => startOf(groups, index)),
+    generators: concat(...zones.flat().map(pair => u16(...pair)), u16(0, 0))
+  };
+};
 
 /** Length in samples of the preset with this index. It identifies the preset that is played. */
 export const sampleLengthOf = (index: number): number => 100 + index * 10;
@@ -163,6 +205,29 @@ export const createSoundFont = (presets: TestPreset[]): Uint8Array => {
     indexes.slice(0, index).reduce((sum, previous) => sum + sampleLengthOf(previous), 0)
   );
   const total = indexes.reduce((sum, index) => sum + sampleLengthOf(index), 0);
+  const presetZones = buildZones(
+    presets.map(({ presetGlobal, presetZones: zones = [[]] }, index) => [
+      ...(presetGlobal ? [presetGlobal] : []),
+      // The instrument must be the last generator of a zone.
+      ...zones.map((zone): Zone => [...zone, [GENERATOR.INSTRUMENT, index]])
+    ])
+  );
+  const instrumentZones = buildZones(
+    presets.map(
+      (
+        { instrumentGlobal, instrumentZones: zones = [[[GENERATOR.OVERRIDING_ROOT_KEY, 60]]] },
+        index
+      ) => [
+        ...(instrumentGlobal ? [instrumentGlobal] : []),
+        // The sample ID must be the last generator of a zone.
+        ...zones.map((zone): Zone => [
+          [GENERATOR.SAMPLE_MODES, 1],
+          ...zone,
+          [GENERATOR.SAMPLE_ID, index]
+        ])
+      ]
+    )
+  );
   const presetHeader = (name: string, program: number, bank: number, bag: number) =>
     concat(text(name, 20), u16(program, bank, bag), u32(0, 0, 0));
 
@@ -172,45 +237,31 @@ export const createSoundFont = (presets: TestPreset[]): Uint8Array => {
       'phdr',
       concat(
         ...presets.map(({ name, program, bank }, index) =>
-          presetHeader(name, program, bank, index)
+          presetHeader(name, program, bank, presetZones.firstBags[index])
         ),
-        presetHeader('EOP', 0, 0, count)
+        presetHeader('EOP', 0, 0, presetZones.firstBags[count])
       )
     ),
-    chunk('pbag', concat(...[...indexes, count].map(index => u16(index, 0)))),
+    chunk('pbag', presetZones.bag),
     chunk('pmod', new Uint8Array(10)),
-    chunk('pgen', concat(...indexes.map(index => u16(GENERATOR.INSTRUMENT, index)), u16(0, 0))),
+    chunk('pgen', presetZones.generators),
     chunk(
       'inst',
       concat(
-        ...presets.map(({ name }, index) => concat(text(name, 20), u16(index))),
-        text('EOI', 20),
-        u16(count)
-      )
-    ),
-    chunk('ibag', concat(...[...indexes, count].map(index => u16(index * 3, 0)))),
-    chunk('imod', new Uint8Array(10)),
-    chunk(
-      'igen',
-      concat(
-        ...indexes.map(index =>
-          u16(
-            GENERATOR.SAMPLE_MODES,
-            1,
-            GENERATOR.OVERRIDING_ROOT_KEY,
-            60,
-            // The sample ID must be the last generator of a zone.
-            GENERATOR.SAMPLE_ID,
-            index
-          )
+        ...presets.map(({ name }, index) =>
+          concat(text(name, 20), u16(instrumentZones.firstBags[index]))
         ),
-        u16(0, 0)
+        text('EOI', 20),
+        u16(instrumentZones.firstBags[count])
       )
     ),
+    chunk('ibag', instrumentZones.bag),
+    chunk('imod', new Uint8Array(10)),
+    chunk('igen', instrumentZones.generators),
     chunk(
       'shdr',
       concat(
-        ...presets.map(({ name }, index) =>
+        ...presets.map(({ name, originalPitch = 60, sampleRate = SAMPLE_RATE }, index) =>
           concat(
             text(name, 20),
             u32(
@@ -218,9 +269,9 @@ export const createSoundFont = (presets: TestPreset[]): Uint8Array => {
               starts[index] + sampleLengthOf(index),
               starts[index],
               starts[index] + sampleLengthOf(index),
-              SAMPLE_RATE
+              sampleRate
             ),
-            new Uint8Array([60, 0]),
+            new Uint8Array([originalPitch, 0]),
             u16(0, 1)
           )
         ),

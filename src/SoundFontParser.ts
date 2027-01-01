@@ -23,7 +23,6 @@ import type {
 
 import { Riff } from '@/Riff';
 import { defaultGeneratorTable } from '@/types/GeneratorTable';
-import { resolveGeneratorAmount } from '@/utility/resolveGeneratorAmount';
 
 /**
  * SoundFont Parser Class
@@ -410,6 +409,7 @@ export default class Parser {
       let endLoop = this.readUInt32LE(data, ip);
       ip += 4;
       let sampleRate = this.readUInt32LE(data, ip);
+      let sampleMultiplier = 1;
       ip += 4;
 
       const originalPitch = data[ip++];
@@ -431,6 +431,7 @@ export default class Parser {
       if (sampleRate > 0) {
         const adjust = this.adjustSampleData(sample, sampleRate);
         sample = adjust.sample;
+        sampleMultiplier = adjust.multiply;
         sampleRate *= adjust.multiply;
         startLoop *= adjust.multiply;
         endLoop *= adjust.multiply;
@@ -445,6 +446,7 @@ export default class Parser {
         startLoop,
         endLoop,
         sampleRate,
+        sampleMultiplier,
         originalPitch,
         pitchCorrection,
         sampleLink,
@@ -648,7 +650,6 @@ export default class Parser {
     let bagIndex: number;
     let bagIndexEnd: number;
     let zoneInfo: ZoneInfo[];
-    let instrument: number | undefined;
     let presetGenerator: GeneratorBundle;
     let presetModulator: ModulatorBundle;
     let i: number;
@@ -673,18 +674,12 @@ export default class Parser {
           modulator: presetModulator.modulator,
           modulatorSequence: presetModulator.modulatorInfo
         });
-
-        const genInst = presetGenerator.generator.instrument;
-        const modInst = presetModulator.modulator.instrument;
-
-        instrument = resolveGeneratorAmount(genInst) ?? resolveGeneratorAmount(modInst);
       }
 
       output.push({
         name: preset[i].presetName,
         info: zoneInfo,
-        header: preset[i],
-        instrument
+        header: preset[i]
       });
     }
 
@@ -759,13 +754,8 @@ export default class Parser {
   ): ModGenBundle {
     const modgenInfo: GeneratorEntry[] = [];
     const modgen: ModGen = {
-      unknown: [],
-      keyRange: {
-        amount: undefined,
-        hi: 127,
-        lo: 0
-      }
-    }; // TODO
+      unknown: []
+    };
     let info: GeneratorEntry;
     let i: number;
     let il: number;

@@ -37,6 +37,8 @@ export interface SampleHeader {
   originalPitch: number;
   pitchCorrection: number;
   sampleLink: number;
+  /** How many times the sample was lengthened to reach the sample rate of the AudioContext */
+  sampleMultiplier: number;
   sampleName: string;
   sampleRate: number;
   sampleType: number;
@@ -45,34 +47,11 @@ export interface SampleHeader {
 }
 
 export interface GeneratorMap {
-  keyRange: GeneratorRange;
+  instrument?: GeneratorAmount;
+  keyRange?: GeneratorRange;
   sampleID?: GeneratorAmount;
+  velRange?: GeneratorRange;
   [key: string]: unknown;
-}
-
-export interface ParsedZoneInfo {
-  generator: GeneratorMap;
-}
-
-export interface ParsedInstrument {
-  info: ParsedZoneInfo[];
-  name: string;
-}
-
-export interface ParsedPreset {
-  header: {
-    preset: number;
-    bank: number;
-  };
-  instrument: number | null;
-  name: string;
-}
-
-export interface SampleHeaderInfo {
-  endLoop: number;
-  pitchCorrection: number;
-  sampleRate: number;
-  startLoop: number;
 }
 
 export interface SynthInstrument {
@@ -83,6 +62,7 @@ export interface SynthInstrument {
   expression?: number;
   freqVibLFO: number;
   harmonicContent?: number;
+  /** Attenuation in centibels */
   initialAttenuation: number;
   initialFilterFc: number;
   initialFilterQ: number;
@@ -99,7 +79,9 @@ export interface SynthInstrument {
   modSustain: number;
   modulation?: number;
   mute?: boolean;
+  /** Pan of the SoundFont zone (-1 to 1) */
   pan: number;
+  /** Pan of the channel (-1 to 1) */
   panpot?: number;
   pitchBend?: number;
   pitchBendSensitivity?: number;
@@ -112,6 +94,7 @@ export interface SynthInstrument {
   scaleTuning: number;
   start: number;
   velocity?: number;
+  velocityRange: { hi: number; lo: number };
   volAttack: number;
   volDecay: number;
   volDelay: number;
@@ -124,7 +107,8 @@ export interface SynthInstrument {
 export interface InstrumentPreset {
   name: string;
   volume?: number;
-  [key: number]: SynthInstrument | undefined;
+  /** Zones to play for each key. Several of them sound together in layers and stereo samples. */
+  [key: number]: SynthInstrument[] | undefined;
 }
 
 export interface Bank extends Array<InstrumentPreset | undefined> {

@@ -18,6 +18,13 @@ export default class SynthesizerNote {
   static readonly PITCH_BEND_RANGE = 8192;
   static readonly PITCH_BEND_MAX = 8191;
 
+  static readonly CENTIBELS_PER_DECADE = 200;
+  /**
+   * SoundFonts are made for the E-mu hardware, which applies only 40% of the attenuation.
+   * Other synthesizers such as FluidSynth do the same.
+   */
+  static readonly ATTENUATION_SCALE = 0.4;
+
   static readonly SAMPLE_MODE = {
     NO_LOOP: 0,
     CONTINUOUS_LOOP: 1,
@@ -292,7 +299,9 @@ export default class SynthesizerNote {
         0,
         volume *
           (velocity / SynthesizerNote.MIDI_MAX_VALUE) *
-          (1 - instrument.initialAttenuation / 1000)
+          10 **
+            ((-instrument.initialAttenuation * SynthesizerNote.ATTENUATION_SCALE) /
+              SynthesizerNote.CENTIBELS_PER_DECADE)
       ),
       0
     );
@@ -488,7 +497,11 @@ export default class SynthesizerNote {
     const modEndTimeMultiplier =
       baseFreq === peekFreq ? 1 : (modulator.frequency.value - baseFreq) / (peekFreq - baseFreq);
     const modEndTime = this.ensureFinite(
-      now + instrument.modRelease * this.ensureFinite(modEndTimeMultiplier, 1),
+      // The filter can be outside of the envelope range. A time in the past would throw an error,
+      // and the note would never stop.
+      now +
+        instrument.modRelease *
+          Math.min(1, Math.max(0, this.ensureFinite(modEndTimeMultiplier, 1))),
       now + 0.1
     );
 

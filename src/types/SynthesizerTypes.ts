@@ -24,7 +24,8 @@ export type GeneratorEntry = {
 export type ModGen = {
   [key: string]: GeneratorValue | GeneratorValue[] | undefined;
   unknown: GeneratorValue[];
-  keyRange: GeneratorRange;
+  keyRange?: GeneratorRange;
+  velRange?: GeneratorRange;
   amount?: GeneratorAmount;
 };
 
@@ -46,7 +47,6 @@ export type PresetDefinition = {
   name: string;
   info: ZoneInfo[];
   header: PresetHeader;
-  instrument: number | undefined;
 };
 export type GeneratorBundle = {
   generator: ModGen;
