@@ -6,6 +6,7 @@ import {
   createLink,
   createReadyLink,
   DRUM,
+  flush,
   query,
   send,
   soundFont,
@@ -42,6 +43,164 @@ describe('Messages to the host', () => {
     postMessage.mockClear();
     send(message);
     expect(postMessage.mock.calls).toEqual([[reply, { targetOrigin: '*' }]]);
+  });
+});
+
+describe('GS drum part', () => {
+  const drumParts = (link: WebMidiLink) =>
+    Array.from({ length: 16 }, (_value, index) => index).filter(
+      index => link['synth']?.['percussionPart'][index]
+    );
+
+  it.each([
+    ['1', 0],
+    ['9', 8],
+    ['a', 10],
+    ['f', 15]
+  ])('block %s switches the channel with index %i to the drums and back', (block, index) => {
+    const link = createReadyLink();
+    send(`midi,f0,41,10,42,12,40,1${block},15,01,00,f7`);
+    expect(drumParts(link)).toEqual([DRUM, index].toSorted((a, b) => a - b));
+    expect(bankOf(index).value).toBe('128');
+    send(`midi,f0,41,10,42,12,40,1${block},15,00,00,f7`);
+    expect(drumParts(link)).toEqual([DRUM]);
+    expect(bankOf(index).value).toBe('0');
+  });
+
+  it('block 0 is Ch.10', () => {
+    const link = createReadyLink();
+    send('midi,f0,41,10,42,12,40,10,15,00,00,f7');
+    expect(drumParts(link)).toEqual([]);
+    send('midi,f0,41,10,42,12,40,10,15,01,00,f7');
+    expect(drumParts(link)).toEqual([DRUM]);
+  });
+
+  it('is not changed by the settings of a drum instrument', () => {
+    const link = createReadyLink();
+    send('midi,f0,41,10,42,12,41,12,15,7f,00,f7');
+    expect(drumParts(link)).toEqual([DRUM]);
+  });
+});
+
+describe('Part panpot by SysEx', () => {
+  const XG_RESET = 'midi,f0,43,10,4c,00,00,7e,00,f7';
+  const hex = (value: number) => value.toString(16).padStart(2, '0');
+  /** Block number of GS: 0 is Ch.10, 1-9 are Ch.1-9, and A-F are Ch.11-16 */
+  const blockOf = (index: number) => {
+    if (index === DRUM) {
+      return 0;
+    }
+    return index < DRUM ? index + 1 : index;
+  };
+  const gsPan = (index: number, value: number) =>
+    send(`midi,f0,41,10,42,12,40,1${blockOf(index).toString(16)},1c,${hex(value)},00,f7`);
+  const xgPan = (index: number, value: number) =>
+    send(`midi,f0,43,10,4c,08,${hex(index)},0e,${hex(value)},f7`);
+  const MODES = [
+    ['GS', gsPan],
+    ['XG', xgPan]
+  ] as const;
+
+  const play = async (index = 0) => {
+    send(`midi,9${index.toString(16)},3c,64`);
+    await flush();
+  };
+  const pans = (link: WebMidiLink, index = 0) =>
+    link['synth']?.['currentNoteOn'][index].map(note => note['panner'].positionX.value);
+  const displayOf = (index: number) => query('.panpot', channel(index)).ariaValueNow;
+
+  describe.each(MODES)('%s', (_mode, sendPan) => {
+    it.each([0, 8, DRUM, 10, 15])('changes only the channel with index %i', index => {
+      createReadyLink();
+      sendPan(index, 1);
+      const changed = Array.from({ length: 16 }, (_value, other) => other).filter(
+        other => displayOf(other) !== '64'
+      );
+      expect(changed).toEqual([index]);
+      expect(displayOf(index)).toBe('1');
+    });
+
+    it('moves the sounding notes', async () => {
+      const link = createReadyLink();
+      await play();
+      sendPan(0, 127);
+      expect(pans(link)?.[0]).toBeCloseTo(1);
+    });
+
+    it('0 chooses a position on either side for each note', async () => {
+      const link = createReadyLink();
+      const random = rs.spyOn(Math, 'random');
+      sendPan(0, 0);
+      random.mockReturnValue(0);
+      await play();
+      random.mockReturnValue(0.5);
+      await play();
+      random.mockReturnValue(0.999_999);
+      await play();
+      const [left, center, right] = pans(link) ?? [];
+      expect(left).toBeCloseTo(-1);
+      expect(center).toBeCloseTo(0);
+      expect(right).toBeCloseTo(1);
+    });
+
+    it('0 does not move the sounding notes', async () => {
+      const link = createReadyLink();
+      send('midi,b0,0a,7f');
+      await play();
+      sendPan(0, 0);
+      expect(pans(link)?.[0]).toBeCloseTo(1);
+    });
+
+    it.each([
+      ['Control Change', 'midi,b0,0a,00', -1],
+      ['a reset', 'midi,f0,7e,7f,09,01,f7', 0]
+    ])('the random position is canceled by %s', async (_name, message, expected) => {
+      const link = createReadyLink();
+      sendPan(0, 0);
+      send(message);
+      await play();
+      expect(pans(link)?.[0]).toBeCloseTo(expected);
+    });
+  });
+
+  it('ignores the GS panpot of a drum instrument', () => {
+    createReadyLink();
+    // 41 m4 rr: panpot of the drum instrument rr. Here the key number is 1C.
+    send('midi,f0,41,10,42,12,41,14,1c,7f,00,f7');
+    expect(displayOf(3)).toBe('64');
+  });
+
+  describe('XG part mode', () => {
+    const isDrum = (link: WebMidiLink, index: number) => link['synth']?.['percussionPart'][index];
+
+    it('is not changed by the other parameters of the part', () => {
+      const link = createReadyLink();
+      send(XG_RESET);
+      xgPan(0, 64);
+      send('midi,f0,43,10,4c,08,00,0b,64,f7');
+      expect(isDrum(link, 0)).toBe(false);
+      expect(bankOf(0).value).toBe('0');
+    });
+
+    it('switches a channel to the drums and back', () => {
+      const link = createReadyLink();
+      send(XG_RESET);
+      send('midi,f0,43,10,4c,08,00,07,01,f7');
+      expect(isDrum(link, 0)).toBe(true);
+      expect(bankOf(0).value).toBe('127');
+      send('midi,f0,43,10,4c,08,00,07,00,f7');
+      expect(isDrum(link, 0)).toBe(false);
+      expect(bankOf(0).value).toBe('0');
+    });
+
+    it('keeps the bank of a channel that is already normal', () => {
+      createReadyLink();
+      send(XG_RESET);
+      send('midi,b0,00,00');
+      send('midi,b0,20,01');
+      send('midi,f0,43,10,4c,08,00,07,00,f7');
+      expect(bankOf(0).value).toBe('1');
+    });
   });
 });
 

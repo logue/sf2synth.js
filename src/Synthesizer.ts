@@ -82,6 +82,7 @@ export default class Synthesizer {
   private readonly channelBank: number[];
   private readonly channelVolume: number[];
   private readonly channelPanpot: number[];
+  private readonly channelRandomPan: boolean[];
   private readonly channelPitchBend: number[];
   private readonly channelPitchBendSensitivity: number[];
   private readonly channelExpression: number[];
@@ -132,6 +133,7 @@ export default class Synthesizer {
     this.channelPanpot = new Array(Synthesizer.MIDI_CHANNELS).fill(
       Synthesizer.DEFAULT_CHANNEL_VALUE
     );
+    this.channelRandomPan = new Array(Synthesizer.MIDI_CHANNELS).fill(false);
     this.channelPitchBend = new Array(Synthesizer.MIDI_CHANNELS).fill(0);
     this.channelPitchBendSensitivity = new Array(Synthesizer.MIDI_CHANNELS).fill(
       Synthesizer.DEFAULT_PITCH_BEND_SENSITIVITY
@@ -1101,6 +1103,9 @@ export default class Synthesizer {
    * @returns Normalized panpot value (-1 to 1)
    */
   private calculatePanpot(channel: number): number {
+    if (this.channelRandomPan[channel]) {
+      return Math.random() * 2 - 1;
+    }
     const panpot = this.channelPanpot[channel] - Synthesizer.DEFAULT_CHANNEL_VALUE;
     return panpot / (panpot < 0 ? Synthesizer.DEFAULT_CHANNEL_VALUE : 63);
   }
@@ -1442,10 +1447,11 @@ export default class Synthesizer {
    * パンポット
    *
    * @param channel Panpot を変更するチャンネル.
-   * @param panpot Panpot(0-127).
+   * @param panpot Panpot(0-127). 0は左端。
    */
   public panpotChange(channel: number, panpot: number = 64) {
     this.channelPanpot[channel] = panpot;
+    this.channelRandomPan[channel] = false;
 
     // 発音中の音にも反映
     const normalized = this.calculatePanpot(channel);
@@ -1454,6 +1460,23 @@ export default class Synthesizer {
       note.updatePanpot(normalized);
     }
 
+    this.updatePanpotElement(channel, panpot);
+  }
+
+  /**
+   * パンポットをランダムにする（GS/XG音源のSysExで0が指定された場合）
+   *
+   * 位置は発音ごとに決める。発音中の音は動かさない。
+   *
+   * @param channel Panpot を変更するチャンネル.
+   */
+  public randomPanpot(channel: number) {
+    this.channelRandomPan[channel] = true;
+    this.updatePanpotElement(channel, Synthesizer.DEFAULT_CHANNEL_VALUE, 'Random');
+  }
+
+  /** パンポットの表示を更新 */
+  private updatePanpotElement(channel: number, panpot: number, title = panpot.toString()) {
     const dom = this.getChannelChildElement(channel, '.panpot');
     if (dom) {
       dom.ariaValueNow = panpot.toString();
@@ -1465,7 +1488,7 @@ export default class Synthesizer {
       const percentage = (panpot / Synthesizer.DEFAULT_EXPRESSION) * 100;
       progressBar.style.width = `${percentage}%`;
       progressBar.classList.remove('left', 'right');
-      progressBar.title = panpot.toString();
+      progressBar.title = title;
       if (panpot === Synthesizer.DEFAULT_CHANNEL_VALUE) {
         return;
       }
@@ -1741,7 +1764,11 @@ export default class Synthesizer {
    * @param sw パーカッションチャネルか通常かのスイッチ
    */
   public setPercussionPart(channel: number, sw: boolean) {
-    this.channelBank[channel] = this.getPercussionBank();
+    if (sw) {
+      this.channelBank[channel] = this.getPercussionBank();
+    } else if (this.percussionPart[channel]) {
+      this.channelBank[channel] = 0;
+    }
 
     this.percussionPart[channel] = sw;
     this.updateBankSelect(channel);

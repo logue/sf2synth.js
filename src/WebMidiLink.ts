@@ -670,10 +670,14 @@ export default class WebMidiLink {
         break;
       case 0x15:
         // GS Drum part
-        this.handleGSDrumPart(GsPart, GsValue);
+        this.handleGSPart(message);
         break;
       case 0x19:
         console.info(`\x1b[31mGS Volume On/Off\x1b[0m: ${GsPart}`, GsValue);
+        break;
+      case 0x1c:
+        // GS Part Panpot
+        this.handleGSPart(message);
         break;
       case 0x30:
         console.info(`\x1b[31mGS Reverb\x1b[0m: ${this.dumpMessage(message)}`);
@@ -718,21 +722,68 @@ export default class WebMidiLink {
   }
 
   /**
-   * GS ドラムパートの設定
-   * @param GsPart
-   * @param GsValue
+   * GS パートの設定
+   * @param message
    */
-  private handleGSDrumPart(GsPart: number, GsValue: number) {
-    // GS Drum part: F0 41 10 42 12 40 1[part no] [Map] [checksum] F7
-    const synth = this.synth;
-    if (!synth) return;
-    if (GsPart === 0) {
-      synth.setPercussionPart(9, GsValue !== 0x00);
-    } else if (GsPart >= 10) {
-      synth.setPercussionPart(GsPart - 1, GsValue !== 0x00);
-    } else {
-      synth.setPercussionPart(GsPart, GsValue !== 0x00);
+  private handleGSPart(message: number[]) {
+    // F0 41 10 42 12 40 1[block no] [parameter] [value] [checksum] F7
+    const [address, block, parameter, value] = message.slice(5);
+    if (address !== 0x40 || (block & 0xf0) !== 0x10) {
+      // ドラムの各音の設定など、パート以外のもの
+      console.info(`\x1b[31mGS\x1b[0m: ${this.dumpMessage(message)}`);
+      return;
     }
+
+    // ブロック番号は、0がCh.10、1~9がCh.1~9、A~FがCh.11~16
+    let channel = block & 0x0f;
+    if (channel === 0) {
+      channel = 9;
+    } else if (channel < 10) {
+      channel--;
+    }
+
+    if (parameter === 0x15) {
+      // Use for Rhythm Part (0: Off, 1: Map1, 2: Map2)
+      this.synth?.setPercussionPart(channel, value !== 0x00);
+    } else {
+      // Part Panpot
+      this.setPartPanpot(channel, value);
+    }
+  }
+
+  /**
+   * SysExによるパートのパンポットの設定
+   *
+   * コントロールチェンジ（CC#10）とは異なり、0は左端ではなくランダムを意味する。
+   */
+  private setPartPanpot(channel: number, value: number) {
+    if (value === 0) {
+      this.synth?.randomPanpot(channel);
+    } else {
+      this.synth?.panpotChange(channel, value);
+    }
+  }
+
+  /**
+   * XG マルチパートの設定
+   * @param message
+   */
+  private handleXGMultiPart(message: number[]) {
+    // F0 43 10 4C 08 [part no] [parameter] [value] F7
+    const [part, parameter, value] = message.slice(5);
+    if (part < WebMidiLink.MIDI_CHANNELS) {
+      if (parameter === 0x07) {
+        // Part Mode (0: Normal, 1~: Drum)
+        this.synth?.setPercussionPart(part, value !== 0x00);
+        return;
+      }
+      if (parameter === 0x0e) {
+        // Pan
+        this.setPartPanpot(part, value);
+        return;
+      }
+    }
+    console.info(`\x1b[32mXG Multi Part\x1b[0m: ${this.dumpMessage(message)}`);
   }
 
   /**
@@ -748,7 +799,6 @@ export default class WebMidiLink {
     const synth = this.synth;
     if (!synth) return;
     const XgKey = message[4];
-    const XgPart = message[5];
 
     switch (XgKey) {
       case 0x00:
@@ -781,8 +831,8 @@ export default class WebMidiLink {
         console.info(`\x1b[32mXG Bitmap\x1b[0m: ${this.dumpMessage(message)}`);
         break;
       case 0x08:
-        // XG Drum Part
-        synth.setPercussionPart(XgPart, message[8] !== 0x00);
+        // XG Multi Part
+        this.handleXGMultiPart(message);
         break;
       default:
         console.info(`\x1b[32mXG\x1b[0m: ${this.dumpMessage(message)}`);
