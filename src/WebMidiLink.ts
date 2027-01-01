@@ -108,10 +108,19 @@ export default class WebMidiLink {
     if (globalThis.document) {
       this.placeholder = option.placeholder
         ? (document.getElementById(option.placeholder) ?? undefined)
-        : document.body;
+        : this.createPlaceholder();
     }
 
     this.setColorMode(this.option.colorMode);
+  }
+
+  /**
+   * プレースホルダーの指定がない場合に、bodyの末尾に専用の要素を作成する
+   *
+   * プレースホルダーの中身は読み込み時に消去されるため、body自体は使えない。
+   */
+  private createPlaceholder(): HTMLElement | undefined {
+    return document.body?.appendChild(document.createElement('div'));
   }
 
   /**
@@ -252,7 +261,7 @@ export default class WebMidiLink {
     this.placeholder?.appendChild(readyElem);
 
     setTimeout(() => {
-      this.placeholder?.remove();
+      readyElem.remove();
     }, WebMidiLink.READY_DISPLAY_TIME);
   }
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, rs } from 'rstack/test';
+import { afterEach, beforeEach, describe, expect, it, rs } from 'rstack/test';
 
 import {
   bankOf,
@@ -11,6 +11,7 @@ import {
   send,
   soundFont,
   synthesizer,
+  track,
   valueOf,
   setupPage
 } from './page';
@@ -18,6 +19,45 @@ import {
 import WebMidiLink from '@/WebMidiLink';
 
 setupPage();
+
+describe('Placeholder', () => {
+  it('is added to the end of the page when it is not given, and keeps the page', () => {
+    document.body.innerHTML = '<h1>Title</h1><p>Text</p>';
+    track(new WebMidiLink()).setupByBuffer(soundFont);
+    const [title, text, added] = document.body.children;
+    expect(document.body.children).toHaveLength(3);
+    expect([title.textContent, text.textContent]).toEqual(['Title', 'Text']);
+    expect(added.querySelector('.synthesizer')).not.toBeNull();
+  });
+
+  describe('without the keyboard', () => {
+    beforeEach(() => {
+      rs.useFakeTimers();
+    });
+    afterEach(() => {
+      rs.useRealTimers();
+    });
+
+    it.each([[undefined], ['wml']])(
+      'shows only a temporary message (placeholder: %s)',
+      placeholder => {
+        document.body.innerHTML = '<h1>Title</h1><div id="wml"></div>';
+        const link = track(new WebMidiLink({ drawSynth: false, placeholder }));
+        // It can also be used again, after the message has gone.
+        for (let count = 0; count < 2; count++) {
+          link.setupByBuffer(soundFont);
+          expect(document.querySelectorAll('.alert.theme-success')).toHaveLength(1);
+          expect(document.querySelector('.synthesizer')).toBeNull();
+
+          rs.advanceTimersByTime(WebMidiLink.READY_DISPLAY_TIME);
+          expect(document.querySelector('.alert')).toBeNull();
+          expect(document.querySelector('#wml')).not.toBeNull();
+          expect(document.body.textContent).toBe('Title');
+        }
+      }
+    );
+  });
+});
 
 describe('Messages to the host', () => {
   /** The host belongs to another realm, so it is not an instance of this `Window`. */

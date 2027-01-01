@@ -30,11 +30,12 @@ export let placeholder: HTMLElement;
 export let mocks: ReturnType<typeof installBrowserMocks>;
 const links: WebMidiLink[] = [];
 
-export const createLink = () => {
-  const link = new WebMidiLink({ placeholder: 'wml', url: SOUNDFONT_URL });
+/** Stops the WebMidiLink from listening after the test. */
+export const track = <T extends WebMidiLink>(link: T): T => {
   links.push(link);
   return link;
 };
+export const createLink = () => track(new WebMidiLink({ placeholder: 'wml', url: SOUNDFONT_URL }));
 /** Creates a WebMidiLink with the test SoundFont loaded. */
 export const createReadyLink = () => {
   const link = createLink();
