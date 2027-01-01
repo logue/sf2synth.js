@@ -267,9 +267,8 @@ export default class WebMidiLink {
    * SoundFont Load Ready
    */
   protected onReady(): void {
-    const target = this.window;
     const local = this.local;
-    if (!target || !local) {
+    if (!this.window || !local) {
       throw new TypeError('[WebMidiLink] No valid target for WebMidiLink communication');
     }
 
@@ -287,10 +286,20 @@ export default class WebMidiLink {
     });
 
     // ホスト側に準備完了を通知
-    if (this.isWindow(target)) {
-      target.postMessage('link,ready', this.option.messageOptions);
+    this.post('link,ready');
+  }
+
+  /**
+   * ホスト側にメッセージを送信
+   *
+   * opener/parentは別のrealmのオブジェクトで、`instanceof Window`は常にfalseになる。
+   * そのため送信先ではなく、自分自身がウィンドウかどうかで判定する。
+   */
+  private post(message: string): void {
+    if (this.isWindow(this.local)) {
+      (this.window as Window | undefined)?.postMessage(message, this.option.messageOptions);
     } else {
-      target.postMessage('link,ready');
+      this.window?.postMessage(message);
     }
   }
 
@@ -333,31 +342,19 @@ export default class WebMidiLink {
    */
   private handleLinkMessage(msg: string[]) {
     const command = msg.shift();
-    const target = this.window;
-    if (!target) {
-      return;
-    }
-
-    const post = (message: string) => {
-      if (this.isWindow(target)) {
-        target.postMessage(message, this.option.messageOptions);
-      } else {
-        target.postMessage(message);
-      }
-    };
 
     switch (command) {
       case 'reqpatch':
         // TODO: dummy data
-        post('link,patch');
+        this.post('link,patch');
         break;
       case 'setpatch':
       case 'ready':
-        post('link,ready');
+        this.post('link,ready');
         break;
       case 'progress':
         // ※この命令は、WebMidiLinkの仕様に含まれていません。
-        post('link,progress');
+        this.post('link,progress');
         break;
       default:
         console.error('unknown link message:', command);

@@ -1,12 +1,14 @@
-import { describe, expect, it } from 'rstack/test';
+import { describe, expect, it, rs } from 'rstack/test';
 
 import {
   bankOf,
   channel,
+  createLink,
   createReadyLink,
   DRUM,
   query,
   send,
+  soundFont,
   synthesizer,
   valueOf,
   setupPage
@@ -15,6 +17,33 @@ import {
 import WebMidiLink from '@/WebMidiLink';
 
 setupPage();
+
+describe('Messages to the host', () => {
+  /** The host belongs to another realm, so it is not an instance of this `Window`. */
+  const createEmbeddedLink = () => {
+    const postMessage = rs.fn();
+    const link = createLink();
+    link['window'] = { postMessage } as unknown as Window;
+    link.setupByBuffer(soundFont);
+    return { link, postMessage };
+  };
+
+  it('sends link,ready to a host on any origin', () => {
+    const { postMessage } = createEmbeddedLink();
+    expect(postMessage.mock.calls).toEqual([['link,ready', { targetOrigin: '*' }]]);
+  });
+
+  it.each([
+    ['link,reqpatch', 'link,patch'],
+    ['link,ready', 'link,ready'],
+    ['link,progress', 'link,progress']
+  ])('replies to %s on any origin', (message, reply) => {
+    const { postMessage } = createEmbeddedLink();
+    postMessage.mockClear();
+    send(message);
+    expect(postMessage.mock.calls).toEqual([[reply, { targetOrigin: '*' }]]);
+  });
+});
 
 describe('Reset messages', () => {
   const RESETS = [
