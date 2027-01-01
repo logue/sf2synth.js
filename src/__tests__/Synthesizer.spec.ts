@@ -204,3 +204,28 @@ describe('Program change', () => {
     expect(lastPlayedPreset()).toBe('Wide Piano');
   });
 });
+
+describe('Sound switch', () => {
+  const soundSwitch = (index: number) =>
+    query<HTMLInputElement>('.mute input[role="switch"]', channel(index));
+
+  it('is on for all channels after loading', () => {
+    createReadyLink();
+    expect(channels().every(index => soundSwitch(index).checked)).toBe(true);
+  });
+
+  it('mutes only its channel when turned off, and unmutes it when turned on', () => {
+    const synth = createReadyLink()['synth'];
+    soundSwitch(3).click();
+    expect(channels().filter(index => synth?.['channelMute'][index])).toEqual([3]);
+    soundSwitch(3).click();
+    expect(channels().some(index => synth?.['channelMute'][index])).toBe(false);
+  });
+
+  it('keeps showing a muted channel as off after another SoundFont is loaded', () => {
+    const link = createReadyLink();
+    soundSwitch(3).click();
+    link.setupByBuffer(createSoundFont([{ bank: 0, name: 'Piano', program: 0 }]));
+    expect(channels().filter(index => !soundSwitch(index).checked)).toEqual([3]);
+  });
+});

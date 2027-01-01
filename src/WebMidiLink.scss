@@ -11,7 +11,6 @@
 @use 'bootstrap/scss/forms/labels';
 @use 'bootstrap/scss/forms/form-text';
 @use 'bootstrap/scss/forms/form-control';
-@use 'bootstrap/scss/forms/check';
 @use 'bootstrap/scss/forms/switch';
 @use 'bootstrap/scss/forms/form-field';
 @use 'bootstrap/scss/progress';
@@ -79,7 +78,8 @@
       padding: 0.1rem;
 
       .mute {
-        width: 3rem;
+        flex-shrink: 0;
+        width: 3.5rem;
       }
 
       .bank {

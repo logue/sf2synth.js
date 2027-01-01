@@ -670,23 +670,28 @@ export default class Synthesizer {
           case 'mute': {
             const checkboxElement: HTMLDivElement = doc.createElement('div');
             checkboxElement.className = 'form-field';
+            const switchElem: HTMLDivElement = doc.createElement('div');
+            switchElem.className = 'switch switch-sm';
+            // オンで発音、オフでミュート
             const checkbox: HTMLInputElement = doc.createElement('input') as HTMLInputElement;
-            checkbox.ariaLabel = `Ch.${channel + 1} Mute`;
+            checkbox.ariaLabel = `Ch.${channel + 1} Sound`;
             checkbox.setAttribute('type', 'checkbox');
-            checkbox.className = 'check check-sm';
+            checkbox.role = 'switch';
+            checkbox.checked = !this.channelMute[channel];
             checkbox.id = `mute${channel}ch`;
             checkbox.value = channel.toString();
             checkbox.addEventListener(
               'change',
               (event: Event) => {
                 const target = event.target as HTMLInputElement;
-                this.mute(channel, target.checked);
+                this.mute(channel, !target.checked);
               },
               {
                 capture: false
               }
             );
-            checkboxElement.appendChild(checkbox);
+            switchElem.appendChild(checkbox);
+            checkboxElement.appendChild(switchElem);
             const labelElem: HTMLLabelElement = doc.createElement('label');
 
             labelElem.textContent = (channel + 1).toString();
